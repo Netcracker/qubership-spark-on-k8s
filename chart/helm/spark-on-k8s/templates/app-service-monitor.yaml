@@ -13,15 +13,14 @@ metadata:
 spec:
   endpoints:
   - interval: 5s
-    path: /metrics/executors/prometheus/
-    port: spark-ui
+    path: /metrics/executors/prometheus
+    port: spark-driver-ui-port
   - interval: 5s
     path: /metrics/prometheus
-    port: spark-ui
+    port: spark-driver-ui-port
   selector:
-    matchExpressions:
-    - key: spark-app-selector
-      operator: Exists
+    matchLabels:
+      sparkoperator.k8s.io/created-by-spark-operator: "true"
 {{- end }}
 {{ else }}
 apiVersion: monitoring.coreos.com/v1
@@ -33,14 +32,13 @@ metadata:
 spec:
   endpoints:
   - interval: 5s
-    path: /metrics/executors/prometheus/
-    port: spark-ui
+    path: /metrics/executors/prometheus
+    port: spark-driver-ui-port
   - interval: 5s
     path: /metrics/prometheus
-    port: spark-ui
+    port: spark-driver-ui-port
   selector:
-    matchExpressions:
-    - key: spark-app-selector
-      operator: Exists
+    matchLabels:
+      sparkoperator.k8s.io/created-by-spark-operator: "true"
 {{ end }}
 {{ end }}

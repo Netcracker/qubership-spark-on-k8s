@@ -53,7 +53,7 @@ spec:
       annotations:
         summary: Spark Operator Controller Is Degraded
         description: 'Some of Spark Operator Controller pods went down on {{ .Release.Namespace }}'
-      expr: kube_replicaset_status_ready_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~"sparkoperator.*.controller"} < kube_replicaset_spec_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~"sparkoperator.*.controller"}
+      expr: kube_replicaset_status_ready_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~"sparkoperator.*.controller.*"} < kube_replicaset_spec_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~"sparkoperator.*.controller.*"}
       labels:
         severity: high
         namespace: {{ .Release.Namespace }}
@@ -71,7 +71,7 @@ spec:
       annotations:
         summary: Spark Operator Webhook Is Degraded
         description: 'Some of Spark Operator Webhook pods went down on {{ .Release.Namespace }}'
-      expr: kube_replicaset_status_ready_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~"sparkoperator.*.webhook"} < kube_replicaset_spec_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~"sparkoperator.*.webhook"}
+      expr: kube_replicaset_status_ready_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~"sparkoperator.*.webhook.*"} < kube_replicaset_spec_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~"sparkoperator.*.webhook.*"}
       labels:
         severity: high
         namespace: {{ .Release.Namespace }}

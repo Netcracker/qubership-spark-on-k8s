@@ -7,7 +7,7 @@ For more information, refer to the _Official Documentation_ at [https://spark.ap
 Note that the guide implies that the application image includes the `pgrep` command. To add it to the debian image, it is possible to perform the following:
 
 ```shell
-FROM docker pull ghcr.io/netcracker/qubership-spark-customized:main
+FROM ghcr.io/netcracker/qubership-spark-customized:main
 ...
 ARG spark_uid=185
 USER root
@@ -85,7 +85,7 @@ spec:
 After applying the CR, the metrics can be found at the driver spark UI at the `/metrics/prometheus` and `/metrics/executors/prometheus` endpoints.
 
 When using the prometheus operator to configure prometheus to scrape these endpoints, it is possible to manually add serviceMonitor or podMonitor for the driver. Note that by default, the driver pod is named `${application-name}-driver` and the service is named `${application-name}-ui-svc`. The default port is 4040.  
-**Note** that to automate UI services and ports creation, the Spark Operator should be deployed with `uiService` and `ingressUrlFormat` specified.
+**Note** that to automate UI services and ports creation, the Spark Operator should be deployed with `spark-operator.controller.uiService.enable` set to `true` (default) and `spark-operator.controller.uiIngress.enable` set to `true` with `spark-operator.controller.uiIngress.urlFormat` configured.
 See [Spark User Interface](/docs/troubleshooting-guide.md#spark-ui) section for details.  
 
 An example of serviceMonitor for the `spark-testappname` application is given below:
@@ -122,15 +122,14 @@ metadata:
 spec:
   endpoints:
   - interval: 5s
-    path: /metrics/executors/prometheus/
-    port: spark-ui
+    path: /metrics/executors/prometheus
+    port: spark-driver-ui-port
   - interval: 5s
     path: /metrics/prometheus
-    port: spark-ui
+    port: spark-driver-ui-port
   selector:
-    matchExpressions:
-    - key: spark-app-selector
-      operator: Exists 
+    matchLabels:
+      sparkoperator.k8s.io/created-by-spark-operator: "true"
 ```
 
 ## Dashboard for Grafana Applications
