@@ -781,14 +781,14 @@ grafanaApplicationDashboard:
   enable: true
 # Enable service monitor for applications
 appServiceMonitor:
-  enable: false
+  enable: true
 # Enable spark operator dashboard
 grafanadashboard:
-  enable: false
+  enable: true
 # Enable spark operator alerts
 prometheusRules:
   alert:
-    enable: false
+    enable: true
 ```
 
 ## Spark History Server

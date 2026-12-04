@@ -17,7 +17,7 @@ spec:
       annotations:
         summary: Some of Spark Operator controller pods CPU load is higher than specified threshold
         description: 'Spark Operator controller CPU load is higher than {{ default 90 .Values.prometheusRules.alert.cpuThreshold }} percent on {{ .Release.Namespace }}'
-      expr: max(rate(container_cpu_usage_seconds_total{image!="", namespace="{{ .Release.Namespace }}", container!="POD", pod=~"sparkoperator.*.controller.*"}[1m])) / max(kube_pod_container_resource_limits_cpu_cores{exported_namespace="{{ .Release.Namespace }}", container="spark-operator-controller"}) * 100 > {{ default 90 .Values.prometheusRules.alert.cpuThreshold }}
+      expr: max(rate(container_cpu_usage_seconds_total{image!="", namespace="{{ .Release.Namespace }}", container!="POD", pod=~".*spark-operator-controller-.*"}[1m])) / max(kube_pod_container_resource_limits_cpu_cores{exported_namespace="{{ .Release.Namespace }}", container="spark-operator-controller"}) * 100 > {{ default 90 .Values.prometheusRules.alert.cpuThreshold }}
       labels:
         severity: warning
         namespace: {{ .Release.Namespace }}
@@ -26,7 +26,7 @@ spec:
       annotations:
         summary: Some of Spark Operator controller pods memory usage is higher than specified threshold
         description: 'Spark Operator controller memory usage is higher than {{ default 90 .Values.prometheusRules.alert.memoryThreshold }} percent on {{ .Release.Namespace }}'
-      expr: max(container_memory_working_set_bytes{image!="", namespace="{{ .Release.Namespace }}", container!="POD", pod=~"sparkoperator.*.controller.*"}) / max(kube_pod_container_resource_limits_memory_bytes{exported_namespace="{{ .Release.Namespace }}", container="spark-operator-controller"}) * 100 > {{ default 90 .Values.prometheusRules.alert.memoryThreshold }}
+      expr: max(container_memory_working_set_bytes{image!="", namespace="{{ .Release.Namespace }}", container!="POD", pod=~".*spark-operator-controller-.*"}) / max(kube_pod_container_resource_limits_memory_bytes{exported_namespace="{{ .Release.Namespace }}", container="spark-operator-controller"}) * 100 > {{ default 90 .Values.prometheusRules.alert.memoryThreshold }}
       labels:
         severity: warning
         namespace: {{ .Release.Namespace }}
@@ -35,7 +35,7 @@ spec:
       annotations:
         summary: Some of Spark Operator webhook pods CPU load is higher than specified threshold
         description: 'Spark Operator webhook CPU load is higher than {{ default 90 .Values.prometheusRules.alert.cpuThreshold }} percent on {{ .Release.Namespace }}'
-      expr: max(rate(container_cpu_usage_seconds_total{image!="", namespace="{{ .Release.Namespace }}", container!="POD", pod=~"sparkoperator.*.webhook.*"}[1m])) / max(kube_pod_container_resource_limits_cpu_cores{exported_namespace="{{ .Release.Namespace }}", container="spark-operator-webhook"}) * 100 > {{ default 90 .Values.prometheusRules.alert.cpuThreshold }}
+      expr: max(rate(container_cpu_usage_seconds_total{image!="", namespace="{{ .Release.Namespace }}", container!="POD", pod=~".*spark-operator-webhook-.*"}[1m])) / max(kube_pod_container_resource_limits_cpu_cores{exported_namespace="{{ .Release.Namespace }}", container="spark-operator-webhook"}) * 100 > {{ default 90 .Values.prometheusRules.alert.cpuThreshold }}
       labels:
         severity: warning
         namespace: {{ .Release.Namespace }}
@@ -44,7 +44,7 @@ spec:
       annotations:
         summary: Some of Spark Operator webhook pods memory usage is higher than specified threshold
         description: 'Spark Operator webhook memory usage is higher than {{ default 90 .Values.prometheusRules.alert.memoryThreshold }} percent on {{ .Release.Namespace }}'
-      expr: max(container_memory_working_set_bytes{image!="", namespace="{{ .Release.Namespace }}", container!="POD", pod=~"sparkoperator.*.webhook.*"}) / max(kube_pod_container_resource_limits_memory_bytes{exported_namespace="{{ .Release.Namespace }}", container="spark-operator-webhook"}) * 100 > {{ default 90 .Values.prometheusRules.alert.memoryThreshold }}
+      expr: max(container_memory_working_set_bytes{image!="", namespace="{{ .Release.Namespace }}", container!="POD", pod=~".*spark-operator-webhook-.*"}) / max(kube_pod_container_resource_limits_memory_bytes{exported_namespace="{{ .Release.Namespace }}", container="spark-operator-webhook"}) * 100 > {{ default 90 .Values.prometheusRules.alert.memoryThreshold }}
       labels:
         severity: warning
         namespace: {{ .Release.Namespace }}
@@ -53,7 +53,7 @@ spec:
       annotations:
         summary: Spark Operator Controller Is Degraded
         description: 'Some of Spark Operator Controller pods went down on {{ .Release.Namespace }}'
-      expr: kube_replicaset_status_ready_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~"sparkoperator.*.controller"} < kube_replicaset_spec_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~"sparkoperator.*.controller"}
+      expr: kube_replicaset_status_ready_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~".*spark-operator-controller-.*"} < kube_replicaset_spec_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~".*spark-operator-controller-.*"}
       labels:
         severity: high
         namespace: {{ .Release.Namespace }}
@@ -62,7 +62,7 @@ spec:
       annotations:
         summary: Spark Operator Controller is down
         description: 'Spark Operator Controller is down on {{ .Release.Namespace }}'
-      expr: absent(kube_pod_status_phase{exported_namespace="{{ .Release.Namespace }}", exported_pod=~"sparkoperator.*.controller.*", phase="Running"} == 1)
+      expr: absent(kube_pod_status_phase{exported_namespace="{{ .Release.Namespace }}", exported_pod=~".*spark-operator-controller-.*", phase="Running"} == 1)
       labels:
         severity: critical
         namespace: {{ .Release.Namespace }}
@@ -71,7 +71,7 @@ spec:
       annotations:
         summary: Spark Operator Webhook Is Degraded
         description: 'Some of Spark Operator Webhook pods went down on {{ .Release.Namespace }}'
-      expr: kube_replicaset_status_ready_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~"sparkoperator.*.webhook"} < kube_replicaset_spec_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~"sparkoperator.*.webhook"}
+      expr: kube_replicaset_status_ready_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~".*spark-operator-webhook-.*"} < kube_replicaset_spec_replicas{exported_namespace="{{ .Release.Namespace }}", replicaset=~".*spark-operator-webhook-.*"}
       labels:
         severity: high
         namespace: {{ .Release.Namespace }}
@@ -80,7 +80,7 @@ spec:
       annotations:
         summary: Spark Operator Webhook is down
         description: 'Spark Operator Webhook is down on {{ .Release.Namespace }}'
-      expr: absent(kube_pod_status_phase{exported_namespace="{{ .Release.Namespace }}", exported_pod=~"sparkoperator.*.webhook.*", phase="Running"} == 1)
+      expr: absent(kube_pod_status_phase{exported_namespace="{{ .Release.Namespace }}", exported_pod=~".*spark-operator-webhook-.*", phase="Running"} == 1)
       labels:
         severity: critical
         namespace: {{ .Release.Namespace }}
