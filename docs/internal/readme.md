@@ -111,7 +111,7 @@ from the files before changing anything; the numbers move, the locations do not.
 | spark-operator bundled Spark | `4.2.1` | `ghcr.io/kubeflow/spark-operator/controller:<version>`, read from `spark-core_2.13-<version>.jar` in `/opt/spark/jars` |
 | spark-operator chart | `2.6.0` | `docker-transfer/Dockerfile`, `create_chart.sh`, `chart/helm/spark-on-k8s/Chart.yaml` |
 | Bundled JDK, amd64 only | Temurin `21.0.13.1_2-jdk-jammy` | both Dockerfiles |
-| Patched JARs | Netty `4.2.18.Final`, Jackson `2.21.8`, tcnative `2.0.84.Final`, zstd-jni `1.5.7-25`, snappy-java `1.1.10.10`, lz4-java `1.11.4`, Vert.x `4.5.36`, xmlschema-core `2.3.3` | both Dockerfiles |
+| Patched JARs | Netty `4.2.22.Final`, Jackson `2.21.8`, tcnative `2.0.84.Final`, zstd-jni `1.5.7-25`, snappy-java `1.1.10.10`, lz4-java `1.11.4`, Vert.x `4.5.36`, xmlschema-core `2.3.3`, jaxb-core `4.0.8` | both Dockerfiles |
 | S3 and extra JARs | AWS SDK bundle `2.59.1`; hadoop-aws `3.5.0` in the Spark image and `3.4.1` in the operator image; analyticsaccelerator-s3 `1.3.1` in the Spark image; seaweedfs client `4.38` | both Dockerfiles |
 | Python | `3.14` | `spark-customized/py/Dockerfile` |
 | oauth2-proxy | `v7.15.6` | history server `values.yaml` and `values.schema.json`, `release-images.yaml`, sample app chart |

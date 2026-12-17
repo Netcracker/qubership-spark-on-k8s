@@ -5,7 +5,7 @@ FROM jdk-${TARGETARCH} AS jdk
 
 FROM alpine:latest AS unpacker
 ENV HADOOP_VERSION=3.4.1
-ENV netty_version=4.2.18.Final
+ENV netty_version=4.2.22.Final
 ENV jackson_version=2.21.8
 ENV tcnative_version=2.0.84.Final
 ENV zstd_version=1.5.7-25
@@ -13,6 +13,7 @@ ENV snappy_version=1.1.10.10
 ENV lz4_version=1.11.4
 ENV vertx_version=4.5.36
 ENV xmlschema_version=2.3.3
+ENV jaxb_version=4.0.8
 ENV SPARK_JARS_DIR=/opt/spark/jars
 ENV seaweedfs_version=4.38
 ENV MAVEN_REPO=https://repo1.maven.org/maven2
@@ -63,7 +64,8 @@ RUN mkdir -p /opt/spark/jars/ && \
     curl -k -L $MAVEN_REPO/io/vertx/vertx-web-common/$vertx_version/vertx-web-common-$vertx_version.jar --output $SPARK_JARS_DIR/vertx-web-common-$vertx_version.jar && \
     curl -k -L $MAVEN_REPO/io/vertx/vertx-auth-common/$vertx_version/vertx-auth-common-$vertx_version.jar --output $SPARK_JARS_DIR/vertx-auth-common-$vertx_version.jar && \
     curl -k -L $MAVEN_REPO/io/vertx/vertx-uri-template/$vertx_version/vertx-uri-template-$vertx_version.jar --output $SPARK_JARS_DIR/vertx-uri-template-$vertx_version.jar && \
-    curl -k -L $MAVEN_REPO/org/apache/ws/xmlschema/xmlschema-core/$xmlschema_version/xmlschema-core-$xmlschema_version.jar --output $SPARK_JARS_DIR/xmlschema-core-$xmlschema_version.jar
+    curl -k -L $MAVEN_REPO/org/apache/ws/xmlschema/xmlschema-core/$xmlschema_version/xmlschema-core-$xmlschema_version.jar --output $SPARK_JARS_DIR/xmlschema-core-$xmlschema_version.jar && \
+    curl -k -L $MAVEN_REPO/org/glassfish/jaxb/jaxb-core/$jaxb_version/jaxb-core-$jaxb_version.jar --output $SPARK_JARS_DIR/jaxb-core-$jaxb_version.jar
 
 FROM ghcr.io/kubeflow/spark-operator/controller:2.6.0
 ENV SPARK_JARS_DIR=/opt/spark/jars
@@ -130,7 +132,8 @@ RUN rm $SPARK_JARS_DIR/netty-all-4.2.13.Final.jar \
     $SPARK_JARS_DIR/vertx-web-common-4.5.26.jar \
     $SPARK_JARS_DIR/vertx-auth-common-4.5.26.jar \
     $SPARK_JARS_DIR/vertx-uri-template-4.5.26.jar \
-    $SPARK_JARS_DIR/xmlschema-core-2.3.1.jar
+    $SPARK_JARS_DIR/xmlschema-core-2.3.1.jar \
+    $SPARK_JARS_DIR/jaxb-core-4.0.6.jar
 
 COPY --from=unpacker --chmod=0644 $SPARK_JARS_DIR/ $SPARK_JARS_DIR/
 COPY --chmod=0755 operator-entrypoint.sh /opt/spark/operator-entrypoint.sh
