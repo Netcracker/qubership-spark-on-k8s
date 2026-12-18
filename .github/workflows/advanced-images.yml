@@ -4,6 +4,8 @@ on:
     workflows: [Build Basic Images]
     types:
       - completed
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       publish_docker:
