@@ -19,6 +19,9 @@ env:
 
 jobs:
   multiplatform_build:
+    # Nightly CI dispatches this workflow explicitly after basic-images, so skip
+    # the automatic workflow_run trigger when basic-images was itself dispatched.
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event != 'workflow_dispatch' }}
     strategy:
       fail-fast: false
       matrix:
