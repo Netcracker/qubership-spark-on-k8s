@@ -1,9 +1,15 @@
 name: Build Advanced Images
 on:
-  workflow_run:
-    workflows: [Build Basic Images]
-    types:
-      - completed
+  workflow_call:
+    inputs:
+      publish_docker:
+        description: "Publish image to ghcr.io"
+        type: boolean
+        default: true
+        required: false
+    secrets:
+      GH_ACCESS_TOKEN:
+        required: false
   workflow_dispatch:
     inputs:
       publish_docker:
