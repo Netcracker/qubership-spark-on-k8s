@@ -2360,7 +2360,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "rate({cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_.*_StreamingMetrics_streaming_totalCompletedBatches_Number\"}[1m])",
+          "expr": "rate({cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"(metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_.*_StreamingMetrics_streaming_totalCompletedBatches_Number|metrics_.*_driver_.*_StreamingMetrics_streaming_totalCompletedBatches_Number)\"}[1m])",
           "interval": "",
           "legendFormat": "General Metric: ${spark_app_id_prefix}_${spark_app_id_postfix}",
           "refId": "A"
@@ -2457,7 +2457,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "{cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_.*_StreamingMetrics_streaming_retainedCompletedBatches_Number\"}",
+          "expr": "{cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"(metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_.*_StreamingMetrics_streaming_retainedCompletedBatches_Number|metrics_.*_driver_.*_StreamingMetrics_streaming_retainedCompletedBatches_Number)\"}",
           "interval": "",
           "legendFormat": "General Metric: ${spark_app_id_prefix}_${spark_app_id_postfix}",
           "refId": "A"
@@ -2534,7 +2534,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "time() * 1000 - {cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_.*_StreamingMetrics_streaming_lastCompletedBatch_processingStartTime_Number\"}",
+          "expr": "time() * 1000 - {cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"(metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_.*_StreamingMetrics_streaming_lastCompletedBatch_processingStartTime_Number|metrics_.*_driver_.*_StreamingMetrics_streaming_lastCompletedBatch_processingStartTime_Number)\"}",
           "interval": "",
           "legendFormat": "",
           "refId": "A"
@@ -2611,7 +2611,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "time() * 1000 - {cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_.*_StreamingMetrics_streaming_lastCompletedBatch_processingEndTime_Number\"}",
+          "expr": "time() * 1000 - {cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"(metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_.*_StreamingMetrics_streaming_lastCompletedBatch_processingEndTime_Number|metrics_.*_driver_.*_StreamingMetrics_streaming_lastCompletedBatch_processingEndTime_Number)\"}",
           "interval": "",
           "legendFormat": "",
           "refId": "A"
@@ -2688,7 +2688,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "time() * 1000 - {cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_.*_StreamingMetrics_streaming_lastCompletedBatch_submissionTime_Number\"}",
+          "expr": "time() * 1000 - {cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"(metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_.*_StreamingMetrics_streaming_lastCompletedBatch_submissionTime_Number|metrics_.*_driver_.*_StreamingMetrics_streaming_lastCompletedBatch_submissionTime_Number)\"}",
           "interval": "",
           "legendFormat": "",
           "refId": "A"
@@ -2908,7 +2908,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "rate({cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_LiveListenerBus_listenerProcessingTime_org_apache_spark_streaming_scheduler_StreamingListenerBus_Count\"}[1m])",
+          "expr": "rate({cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"(metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_LiveListenerBus_listenerProcessingTime_org_apache_spark_streaming_scheduler_StreamingListenerBus_Count|metrics_.*_driver_LiveListenerBus_listenerProcessingTime_org_apache_spark_streaming_scheduler_StreamingListenerBus_Count)\"}[1m])",
           "interval": "",
           "legendFormat": "General Metric: ${spark_app_id_prefix}_${spark_app_id_postfix}",
           "refId": "A"
@@ -2951,7 +2951,7 @@
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "label_values(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"} application_id)",
+        "definition": "query_result(topk(1, max by (application_id) (last_over_time(timestamp(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"})[$__range:1m]))))",
         "hide": 0,
         "includeAll": false,
         "label": "Spark Application Id",
@@ -2959,11 +2959,11 @@
         "name": "spark_app_id",
         "options": [],
         "query": {
-          "query": "label_values(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}, application_id)",
+          "query": "query_result(topk(1, max by (application_id) (last_over_time(timestamp(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"})[$__range:1m]))))",
           "refId": "StandardVariableQuery"
         },
         "refresh": 2,
-        "regex": "",
+        "regex": "/application_id=\"([^\"]+)\"/",
         "skipUrlSync": false,
         "sort": 0,
         "type": "query"

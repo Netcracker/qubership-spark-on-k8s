@@ -12,6 +12,9 @@ spec:
   sparkVersion: "4.3.0"
   sparkConf:
     "spark.jars.ivy": "/tmp/.ivy"
+    "spark.ui.prometheus.enabled": "true"
+    "spark.metrics.conf.*.sink.prometheusServlet.class": "org.apache.spark.metrics.sink.PrometheusServlet"
+    "spark.metrics.conf.*.sink.prometheusServlet.path": "/metrics/prometheus"
   #"spark.kubernetes.local.dirs.tmpfs": "true"
     "spark.kubernetes.submission.connectionTimeout": "60000000"
     "spark.kubernetes.submission.requestTimeout": "60000000"
