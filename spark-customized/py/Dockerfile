@@ -13,10 +13,14 @@ USER root
 RUN set -ex; \
     export DEBIAN_FRONTEND=noninteractive; \
     echo 'APT::Default-Release "jammy";' > /etc/apt/apt.conf.d/99default-release; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends software-properties-common; \
-    add-apt-repository -y ppa:deadsnakes/ppa; \
-    apt-get install -y --no-install-recommends python3.14 python3.14-venv mailcap mime-support; \
+    apt-get -o Acquire::Retries=3 update; \
+    apt-get install -y --no-install-recommends -o Acquire::Retries=3 software-properties-common; \
+    for attempt in 1 2 3; do \
+        if add-apt-repository -y ppa:deadsnakes/ppa; then break; fi; \
+        if [ "$attempt" -eq 3 ]; then exit 1; fi; \
+        sleep $((attempt * 5)); \
+    done; \
+    apt-get install -y --no-install-recommends -o Acquire::Retries=3 python3.14 python3.14-venv mailcap mime-support; \
     python3.14 -m ensurepip --upgrade; \
     apt-get purge -y software-properties-common; \
     apt-get autoremove -y --purge; \
