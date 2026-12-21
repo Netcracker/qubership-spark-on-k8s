@@ -247,19 +247,22 @@ delete a guardrail. In an interactive run, ask instead of stopping.
    (Spark image only), seaweedfs-hadoop3-client. `hadoop-aws` is pinned per image on purpose (`3.5.0` in
    Spark, `3.4.1` in the operator). Delta JARs are not shipped; that is a known thrift-server limitation,
    not an oversight.
-5. Review the Python base in `spark-customized/py/Dockerfile`. It adds the deadsnakes PPA with
-   `add-apt-repository` and installs `python3.14` and `python3.14-venv` with `apt-get`, so no package
-   version is pinned and Python patch releases are picked up automatically. Change the minor version in
-   the package names and the `python3.14` symlink together, and check that the PPA publishes it for jammy;
-   when the base OS moves, update the PPA suite and the `APT::Default-Release` pin, which keeps the apt
-   install on jammy while the base image keeps noble sources only for the curl upgrade. The image is
-   built for amd64 only, as configured in `.github/docker-build-config.json`. The main image has no
-   Python interpreter; `apt-get` resolves the Python dependencies, so if a package the PPA packages need
-   is not in the base image, add it to the `apt-get install` line in that Dockerfile. Do not switch the
-   main image to the Python flavor to make the build pass. The PPA setup is temporary: the same layer
-   purges `software-properties-common` and its dependencies, removes the PPA source list, its keyring and
-   the apt pin, and deletes the apt lists, so the final image contains only Python 3.14,
-   `mailcap`/`mime-support` and their dependencies.
+5. Review the Python base in `spark-customized/py/Dockerfile`:
+
+   * It adds the deadsnakes PPA with `add-apt-repository` and installs `python3.14` and `python3.14-venv`
+     with `apt-get`, so no package version is pinned and Python patch releases are picked up
+     automatically.
+   * To change the Python version, update the package names and the `python3.14` symlink together, and
+     check that the PPA publishes it for the current Ubuntu release. Do not switch the main image to the
+     Python flavor.
+   * The Dockerfile pins apt to jammy with `APT::Default-Release` because the base image keeps noble
+     sources only for the curl upgrade. When the base OS moves, update that pin and the cleanup patterns
+     for the PPA source file (`/etc/apt/sources.list.d/deadsnakes-ubuntu-ppa-*.list`, whose codename
+     suffix `add-apt-repository` picks) and keyring (`/etc/apt/trusted.gpg.d/deadsnakes-ubuntu-ppa.gpg*`).
+   * The image is built for amd64 only, as configured in `.github/workflows/advanced-images.yml`. The
+     main image has no Python interpreter.
+   * The same layer removes the PPA source, keyring and apt pin, purges `software-properties-common` with
+     its dependencies, and deletes the apt lists.
 6. Re-check the JDK override. Both images replace the bundled JDK with Temurin on amd64 and copy
    `/opt/java/openjdk` over the base image. Delete the `jdk-amd64`, `jdk-arm64` and `jdk` stages and the
    `COPY --from=jdk` line once the base images ship Temurin 21.0.13.1 or later. While the override stays,
@@ -345,12 +348,10 @@ delete a guardrail. In an interactive run, ask instead of stopping.
 5. Know where each image is registered before adding, renaming or removing one. A built image appears in:
    * `.github/docker-build-config.json`: the build components and their platforms, read by the release
      workflow;
-   * `.github/workflows/basic-images.yml`: the stage 1 matrix (amd64 and arm64) that builds and publishes
-     images for every branch, release and manual dispatch, and calls `advanced-images.yml` as a reusable
-     workflow after the stage 1 builds finish;
-   * `.github/workflows/advanced-images.yml`: the stage 2 matrix (the Python image, amd64 only). It runs
-     via `workflow_call` from `basic-images.yml` on the same commit and tag, so a stage 2 failure fails
-     the Basic Images run and shows on the branch or pull request; it can also be dispatched manually;
+   * `.github/workflows/basic-images.yml`: stage 1 matrix (amd64 and arm64) for every branch, release
+     and manual dispatch; calls `advanced-images.yml` after the matrix;
+   * `.github/workflows/advanced-images.yml`: stage 2 matrix (Python image, amd64 only); called by
+     `basic-images.yml`, and can also be dispatched manually;
    * `.github/workflows/test-images.yml`: the sample application images, tagged by branch or release name
      rather than through `release-images.yaml`;
    * `.github/workflows/clean.yml`: the cleanup matrix that deletes package versions when a branch or tag
@@ -365,10 +366,10 @@ delete a guardrail. In an interactive run, ask instead of stopping.
 
 ### Verify the update
 
-1. Build the images with the Basic Images workflow: stage 1 for amd64 and arm64, followed automatically
-   by stage 2 (Python) for amd64, as configured in `.github/docker-build-config.json`. Both stages run in
-   one workflow run, so a failure in stage 2 fails the run. Then build the five sample application images
-   in `.github/workflows/test-images.yml`, which take the new Spark images as their base.
+1. Run the Build Basic Images workflow: stage 1 for amd64 and arm64, followed automatically by stage 2
+   (Python) for amd64. Stage 2 needs the whole stage 1 matrix: a stage 1 failure skips it, and a stage 2
+   failure fails the workflow run. Then build the five sample application images in
+   `.github/workflows/test-images.yml`, which take the new Spark images as their base.
 2. Render the chart from the transfer image, not from `./create_chart.sh`. The build applies patches the
    local script does not: `update_charts.py` rewrites the controller and webhook security context, and the
    schemas and image tags are synced. Rendering the local output shows unpatched upstream templates, so the
@@ -408,9 +409,9 @@ delete a guardrail. In an interactive run, ask instead of stopping.
 4. Check the functional paths by hand: submit a `SparkApplication`, open the history server, run a query
    on the thrift server, log in through oauth2-proxy and Keycloak, and confirm that the status provisioner
    reports the deployment as complete.
-5. All pipeline checks pass: super-linter on the pull request, the Basic Images workflow (stage 1 for
-   amd64 and arm64, then the chained advanced stage 2 Python build) and the manually dispatched test
-   image build. Nothing else runs the Robot suites.
+5. All pipeline checks pass: super-linter on the pull request, the Build Basic Images workflow (stage 1
+   and the chained stage 2 Python build) and the manually dispatched test image build. Nothing else runs
+   the Robot suites.
 6. Sweep the old values one last time and decide on every hit:
    `git grep -n "<old spark version>"` and `git grep -n "<old operator version>"`, plus the JAR versions
    swept in `Update Spark.7`. The only acceptable leftovers are historical notes, such as the drift
