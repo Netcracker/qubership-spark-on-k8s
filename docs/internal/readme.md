@@ -254,16 +254,15 @@ delete a guardrail. In an interactive run, ask instead of stopping.
      `/etc/apt/keyrings/deadsnakes.asc`, writes the jammy source list and installs `python3.14` and
      `python3.14-venv` with `apt-get`. No package version is pinned, so Python patch releases are picked
      up automatically.
-   * To change the Python version, update the package names and the `python3.14` symlink together, and
-     check that the PPA publishes it for the current Ubuntu release. Do not switch the main image to the
-     Python flavor.
-   * The jammy codename and the key fingerprint are hardcoded. When the base OS moves, update the
-     `APT::Default-Release` pin (`APT::Default-Release` keeps apt on jammy because the base image keeps
-     noble sources only for the curl upgrade), the PPA suite and the cleanup paths. If the PPA key
-     rotates, check the fingerprint on the deadsnakes PPA Launchpad page and update it.
-   * The image is built for amd64 only, as hardcoded in `.github/workflows/advanced-images.yml` (the
-     release workflow reads the same component and platform from `.github/docker-build-config.json`).
-     The main image has no Python interpreter.
+   * To change the Python version, replace every `python3.14` in the Dockerfile (comments, package
+     names, `ensurepip` command and symlink), and check that the PPA publishes it for the current Ubuntu
+     release. Do not switch the main image to the Python flavor.
+   * When the base OS moves, replace `jammy` in the `APT::Default-Release` pin and in the `deb` line. The
+     pin keeps apt on jammy because the base image keeps noble sources only for the curl upgrade. If the
+     PPA key rotates, check the fingerprint on the deadsnakes PPA Launchpad page and update it.
+   * The image is built for amd64 only: update the platform together in
+     `.github/workflows/advanced-images.yml` (`platforms`) and `.github/docker-build-config.json`
+     (`stage2_platforms`, read by the release workflow). The main image has no Python interpreter.
    * Nothing extra is installed during the setup; the same layer removes the PPA source list, keyring
      and apt pin and deletes the apt lists.
 6. Re-check the JDK override. Both images replace the bundled JDK with Temurin on amd64 and copy
