@@ -259,8 +259,9 @@ delete a guardrail. In an interactive run, ask instead of stopping.
      sources only for the curl upgrade. When the base OS moves, update that pin and the cleanup patterns
      for the PPA source file (`/etc/apt/sources.list.d/deadsnakes-ubuntu-ppa-*.list`, whose codename
      suffix `add-apt-repository` picks) and keyring (`/etc/apt/trusted.gpg.d/deadsnakes-ubuntu-ppa.gpg*`).
-   * The image is built for amd64 only, as configured in `.github/workflows/advanced-images.yml`. The
-     main image has no Python interpreter.
+   * The image is built for amd64 only, as hardcoded in `.github/workflows/advanced-images.yml` (the
+     release workflow reads the same component and platform from `.github/docker-build-config.json`).
+     The main image has no Python interpreter.
    * The same layer removes the PPA source, keyring and apt pin, purges `software-properties-common` with
      its dependencies, and deletes the apt lists.
 6. Re-check the JDK override. Both images replace the bundled JDK with Temurin on amd64 and copy
