@@ -30,6 +30,9 @@ spec:
     type: Always
   #sparkConfigMap: log4j-properties
   sparkConf:
+    "spark.ui.prometheus.enabled": "true"
+    "spark.metrics.conf.*.sink.prometheusServlet.class": "org.apache.spark.metrics.sink.PrometheusServlet"
+    "spark.metrics.conf.*.sink.prometheusServlet.path": "/metrics/prometheus"
     "spark.jars.ivy": "/tmp/.ivy"
     "spark.checkpoint.directory": "s3a://spark/checkpoints"
     "spark.kafka.brokers": "kafka.kafka-service:9092"
