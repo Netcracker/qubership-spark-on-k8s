@@ -3229,7 +3229,8 @@
         }
       ],
       "title": "Disk I/O utilization",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "Shows filesystem read and write throughput in bytes per second for pods in the namespace."
     },
     {
       "datasource": {
