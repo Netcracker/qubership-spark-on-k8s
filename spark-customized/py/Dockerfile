@@ -20,7 +20,7 @@ RUN set -ex; \
     python3.14 -m ensurepip --upgrade; \
     apt-get purge -y software-properties-common; \
     apt-get autoremove -y --purge; \
-    rm -f /etc/apt/sources.list.d/deadsnakes-ubuntu-ppa-jammy.list \
+    rm -f /etc/apt/sources.list.d/deadsnakes-ubuntu-ppa-*.list \
         /etc/apt/trusted.gpg.d/deadsnakes-ubuntu-ppa.gpg* \
         /etc/apt/apt.conf.d/99default-release; \
     rm -rf /var/lib/apt/lists/*; \
