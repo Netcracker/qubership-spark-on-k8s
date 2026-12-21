@@ -14,6 +14,8 @@ RUN set -ex; \
     export DEBIAN_FRONTEND=noninteractive; \
     echo 'APT::Default-Release "jammy";' > /etc/apt/apt.conf.d/99default-release; \
     apt-get -o Acquire::Retries=3 update; \
+    apt-mark showauto | sort > /tmp/base-auto-packages; \
+    dpkg-query -W -f='${Package}\n' | xargs -r apt-mark manual > /dev/null; \
     apt-get install -y --no-install-recommends -o Acquire::Retries=3 software-properties-common; \
     for attempt in 1 2 3; do \
         if add-apt-repository -y ppa:deadsnakes/ppa; then break; fi; \
@@ -24,6 +26,8 @@ RUN set -ex; \
     python3.14 -m ensurepip --upgrade; \
     apt-get purge -y software-properties-common; \
     apt-get autoremove -y --purge; \
+    xargs -r apt-mark auto < /tmp/base-auto-packages; \
+    rm -f /tmp/base-auto-packages; \
     rm -f /etc/apt/sources.list.d/deadsnakes-ubuntu-ppa-*.list \
         /etc/apt/trusted.gpg.d/deadsnakes-ubuntu-ppa.gpg* \
         /etc/apt/apt.conf.d/99default-release; \

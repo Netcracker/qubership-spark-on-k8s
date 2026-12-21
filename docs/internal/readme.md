@@ -262,8 +262,11 @@ delete a guardrail. In an interactive run, ask instead of stopping.
    * The image is built for amd64 only, as hardcoded in `.github/workflows/advanced-images.yml` (the
      release workflow reads the same component and platform from `.github/docker-build-config.json`).
      The main image has no Python interpreter.
-   * The same layer removes the PPA source, keyring and apt pin, purges `software-properties-common` with
-     its dependencies, and deletes the apt lists.
+   * The same layer removes the PPA source, keyring and apt pin and deletes the apt lists. Before
+     installing `software-properties-common` it marks every base package manual (saving the base auto
+     marks and restoring them at the end), then purges `software-properties-common` and runs
+     `autoremove --purge`, so only the extra packages that setup pulled in are removed and no base
+     package can be autoremoved.
 6. Re-check the JDK override. Both images replace the bundled JDK with Temurin on amd64 and copy
    `/opt/java/openjdk` over the base image. Delete the `jdk-amd64`, `jdk-arm64` and `jdk` stages and the
    `COPY --from=jdk` line once the base images ship Temurin 21.0.13.1 or later. While the override stays,
