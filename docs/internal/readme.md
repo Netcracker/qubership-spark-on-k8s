@@ -249,24 +249,23 @@ delete a guardrail. In an interactive run, ask instead of stopping.
    not an oversight.
 5. Review the Python base in `spark-customized/py/Dockerfile`:
 
-   * It adds the deadsnakes PPA with `add-apt-repository` and installs `python3.14` and `python3.14-venv`
-     with `apt-get`, so no package version is pinned and Python patch releases are picked up
-     automatically.
+   * It adds the deadsnakes PPA manually: it fetches the PPA signing key
+     (`F23C5A6CF475977595C89F51BA6932366A755776` from `keyserver.ubuntu.com`) into
+     `/etc/apt/keyrings/deadsnakes.asc`, writes the jammy source list and installs `python3.14` and
+     `python3.14-venv` with `apt-get`. No package version is pinned, so Python patch releases are picked
+     up automatically.
    * To change the Python version, update the package names and the `python3.14` symlink together, and
      check that the PPA publishes it for the current Ubuntu release. Do not switch the main image to the
      Python flavor.
-   * The Dockerfile pins apt to jammy with `APT::Default-Release` because the base image keeps noble
-     sources only for the curl upgrade. When the base OS moves, update that pin and the cleanup patterns
-     for the PPA source file (`/etc/apt/sources.list.d/deadsnakes-ubuntu-ppa-*.list`, whose codename
-     suffix `add-apt-repository` picks) and keyring (`/etc/apt/trusted.gpg.d/deadsnakes-ubuntu-ppa.gpg*`).
+   * The jammy codename and the key fingerprint are hardcoded. When the base OS moves, update the
+     `APT::Default-Release` pin (`APT::Default-Release` keeps apt on jammy because the base image keeps
+     noble sources only for the curl upgrade), the PPA suite and the cleanup paths. If the PPA key
+     rotates, check the fingerprint on the deadsnakes PPA Launchpad page and update it.
    * The image is built for amd64 only, as hardcoded in `.github/workflows/advanced-images.yml` (the
      release workflow reads the same component and platform from `.github/docker-build-config.json`).
      The main image has no Python interpreter.
-   * The same layer removes the PPA source, keyring and apt pin and deletes the apt lists. Before
-     installing `software-properties-common` it marks every base package manual (saving the base auto
-     marks and restoring them at the end), then purges `software-properties-common` and runs
-     `autoremove --purge`, so only the extra packages that setup pulled in are removed and no base
-     package can be autoremoved.
+   * Nothing extra is installed during the setup; the same layer removes the PPA source list, keyring
+     and apt pin and deletes the apt lists.
 6. Re-check the JDK override. Both images replace the bundled JDK with Temurin on amd64 and copy
    `/opt/java/openjdk` over the base image. Delete the `jdk-amd64`, `jdk-arm64` and `jdk` stages and the
    `COPY --from=jdk` line once the base images ship Temurin 21.0.13.1 or later. While the override stays,
