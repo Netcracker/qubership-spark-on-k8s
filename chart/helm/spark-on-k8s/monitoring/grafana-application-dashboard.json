@@ -141,7 +141,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "metrics_executor_activeTasks{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}",
+          "expr": "last_over_time(metrics_executor_activeTasks{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}[5m])",
           "interval": "",
           "legendFormat": "application_name={{application_name}},executor_id={{executor_id}}",
           "refId": "A"
@@ -238,7 +238,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "metrics_executor_maxTasks{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}",
+          "expr": "last_over_time(metrics_executor_maxTasks{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}[5m])",
           "interval": "",
           "legendFormat": "application_name={{application_name}},executor_id={{executor_id}}",
           "refId": "A"
@@ -335,7 +335,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "metrics_executor_failedTasks_total{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}",
+          "expr": "last_over_time(metrics_executor_failedTasks_total{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}[5m])",
           "interval": "",
           "legendFormat": "application_name={{application_name}},executor_id={{executor_id}}",
           "refId": "A"
@@ -555,7 +555,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}",
+          "expr": "last_over_time(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}[5m])",
           "interval": "",
           "legendFormat": "application_name={{application_name}},executor_id={{executor_id}}",
           "refId": "A"
@@ -652,7 +652,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "metrics_executor_maxMemory_bytes{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}",
+          "expr": "last_over_time(metrics_executor_maxMemory_bytes{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}[5m])",
           "interval": "",
           "legendFormat": "application_name={{application_name}},executor_id={{executor_id}}",
           "refId": "A"
@@ -749,7 +749,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "metrics_executor_ProcessTreeJVMRSSMemory_bytes{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}",
+          "expr": "last_over_time(metrics_executor_ProcessTreeJVMRSSMemory_bytes{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}[5m])",
           "interval": "",
           "legendFormat": "application_name={{application_name}},executor_id={{executor_id}}",
           "refId": "A"
@@ -846,7 +846,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "metrics_executor_ProcessTreeJVMVMemory_bytes{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}",
+          "expr": "last_over_time(metrics_executor_ProcessTreeJVMVMemory_bytes{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}[5m])",
           "interval": "",
           "legendFormat": "application_name={{application_name}},executor_id={{executor_id}}",
           "refId": "A"
@@ -1383,7 +1383,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "metrics_executor_totalCores{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}",
+          "expr": "last_over_time(metrics_executor_totalCores{cluster=\"$cluster\", application_id=\"$spark_app_id\", namespace=\"$namespace\"}[5m])",
           "interval": "",
           "legendFormat": "application_name={{application_name}},executor_id={{executor_id}}",
           "refId": "A"
@@ -1480,7 +1480,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "metrics_executor_diskUsed_bytes{cluster=\"$cluster\",application_id=\"$spark_app_id\", namespace=\"$namespace\"}",
+          "expr": "last_over_time(metrics_executor_diskUsed_bytes{cluster=\"$cluster\",application_id=\"$spark_app_id\", namespace=\"$namespace\"}[5m])",
           "interval": "",
           "legendFormat": "application_name={{application_name}},executor_id={{executor_id}}",
           "refId": "A"
@@ -1603,7 +1603,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "{cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_BlockManager_memory_maxOnHeapMem_MB_Number\"}",
+          "expr": "last_over_time({cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_BlockManager_memory_maxOnHeapMem_MB_Number\"}[5m])",
           "interval": "",
           "legendFormat": "General Metric: ${spark_app_id_prefix}_${spark_app_id_postfix}",
           "refId": "A"
@@ -1700,7 +1700,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "{cluster=\"$cluster\", namespace=\"$namespace\",  __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_BlockManager_memory_remainingOnHeapMem_MB_Number\"}",
+          "expr": "last_over_time({cluster=\"$cluster\", namespace=\"$namespace\",  __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_BlockManager_memory_remainingOnHeapMem_MB_Number\"}[5m])",
           "interval": "",
           "legendFormat": "General Metric: ${spark_app_id_prefix}_${spark_app_id_postfix}",
           "refId": "A"
@@ -1920,7 +1920,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "{cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_DAGScheduler_job_activeJobs_Number\"}",
+          "expr": "last_over_time({cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_DAGScheduler_job_activeJobs_Number\"}[5m])",
           "interval": "",
           "legendFormat": "General Metric: ${spark_app_id_prefix}_${spark_app_id_postfix}",
           "refId": "A"
@@ -2114,7 +2114,7 @@
             "uid": "${datasource}"
           },
           "exemplar": true,
-          "expr": "{cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_DAGScheduler_messageProcessingTime_Mean\"}",
+          "expr": "last_over_time({cluster=\"$cluster\", namespace=\"$namespace\", __name__=~\"metrics_${spark_app_id_prefix}_${spark_app_id_postfix}_driver_DAGScheduler_messageProcessingTime_Mean\"}[5m])",
           "interval": "",
           "legendFormat": "General Metric: ${spark_app_id_prefix}_${spark_app_id_postfix}",
           "refId": "A"
@@ -2951,7 +2951,7 @@
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "query_result(topk(1, max by (application_id) (timestamp(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}))) or topk(1, sum by (application_id) (count_over_time(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}[$__range]))))",
+        "definition": "query_result(topk(1, ((max by (application_id) (last_over_time(timestamp(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"})[$__range:1m]))) and on(application_id) (sum by (application_id) (count_over_time(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}[$__range])) >= 10)) or topk(1, sum by (application_id) (count_over_time(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}[$__range])))))",
         "hide": 0,
         "includeAll": false,
         "label": "Spark Application Id",
@@ -2959,7 +2959,7 @@
         "name": "spark_app_id",
         "options": [],
         "query": {
-          "query": "query_result(topk(1, max by (application_id) (timestamp(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}))) or topk(1, sum by (application_id) (count_over_time(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}[$__range]))))",
+          "query": "query_result(topk(1, ((max by (application_id) (last_over_time(timestamp(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"})[$__range:1m]))) and on(application_id) (sum by (application_id) (count_over_time(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}[$__range])) >= 10)) or topk(1, sum by (application_id) (count_over_time(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}[$__range])))))",
           "refId": "StandardVariableQuery"
         },
         "refresh": 2,
