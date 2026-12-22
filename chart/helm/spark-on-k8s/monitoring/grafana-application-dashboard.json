@@ -2951,7 +2951,7 @@
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "query_result(topk(1, max by (application_id) (last_over_time(timestamp(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"})[$__range:1m]))))",
+        "definition": "query_result(topk(1, max by (application_id) (timestamp(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}))) or topk(1, sum by (application_id) (count_over_time(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}[$__range]))))",
         "hide": 0,
         "includeAll": false,
         "label": "Spark Application Id",
@@ -2959,7 +2959,7 @@
         "name": "spark_app_id",
         "options": [],
         "query": {
-          "query": "query_result(topk(1, max by (application_id) (last_over_time(timestamp(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"})[$__range:1m]))))",
+          "query": "query_result(topk(1, max by (application_id) (timestamp(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}))) or topk(1, sum by (application_id) (count_over_time(metrics_executor_memoryUsed_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}[$__range]))))",
           "refId": "StandardVariableQuery"
         },
         "refresh": 2,
