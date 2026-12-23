@@ -26,7 +26,14 @@
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
   "id": 2036,
-  "links": [],
+  "links": [
+    {
+      "title": "Spark Monitoring Documentation",
+      "type": "link",
+      "url": "https://github.com/Netcracker/qubership-spark-on-k8s/blob/main/docs/public/monitoring.md",
+      "targetBlank": true
+    }
+  ],
   "panels": [
     {
       "collapsed": false,
