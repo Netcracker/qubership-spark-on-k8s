@@ -18,9 +18,6 @@ spec:
       secret:
         secretName: s3-cred  
   sparkConf:
-    "spark.ui.prometheus.enabled": "true"
-    "spark.metrics.conf.*.sink.prometheusServlet.class": "org.apache.spark.metrics.sink.PrometheusServlet"
-    "spark.metrics.conf.*.sink.prometheusServlet.path": "/metrics/prometheus"
     "spark.jars.ivy": "/tmp/.ivy"
     "spark.s3.input.file": "s3a://spark-samples/wordcount/input/log4j.properties"
     "spark.s3.output.path": "s3a://spark-samples/wordcount/output"

@@ -13,9 +13,6 @@ spec:
   sparkVersion: "4.3.0"
   sparkConf:
     "spark.jars.ivy": "/tmp/.ivy"
-    "spark.ui.prometheus.enabled": "true"
-    "spark.metrics.conf.*.sink.prometheusServlet.class": "org.apache.spark.metrics.sink.PrometheusServlet"
-    "spark.metrics.conf.*.sink.prometheusServlet.path": "/metrics/prometheus"
     # --- Hive Metastore Config ---
     "spark.sql.hive.metastore.version": "4.0.1"
     "spark.sql.hive.metastore.jars": "path"
