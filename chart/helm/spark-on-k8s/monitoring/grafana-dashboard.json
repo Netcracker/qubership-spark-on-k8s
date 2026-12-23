@@ -26,7 +26,14 @@
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
   "id": 2036,
-  "links": [],
+  "links": [
+    {
+      "title": "Spark Monitoring Documentation",
+      "type": "link",
+      "url": "https://github.com/Netcracker/qubership-spark-on-k8s/blob/main/docs/public/monitoring.md",
+      "targetBlank": true
+    }
+  ],
   "panels": [
     {
       "collapsed": false,
@@ -390,7 +397,7 @@
           ],
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -874,7 +881,7 @@
           ],
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -3229,7 +3236,8 @@
         }
       ],
       "title": "Disk I/O utilization",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "Shows filesystem read and write throughput in bytes per second for pods in the namespace."
     },
     {
       "datasource": {

@@ -28,6 +28,9 @@ spec:
   restartPolicy:
     type: Never
   sparkConf:
+    "spark.ui.prometheus.enabled": "true"
+    "spark.metrics.conf.*.sink.prometheusServlet.class": "org.apache.spark.metrics.sink.PrometheusServlet"
+    "spark.metrics.conf.*.sink.prometheusServlet.path": "/metrics/prometheus"
     "spark.jars.ivy": "/tmp/.ivy"
     "spark.thread.sleep": "80000"
     #"spark.kubernetes.local.dirs.tmpfs": "true"

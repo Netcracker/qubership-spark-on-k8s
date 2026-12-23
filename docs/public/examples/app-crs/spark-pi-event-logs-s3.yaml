@@ -31,6 +31,9 @@ spec:
     type: Never
   sparkConf:
     "spark.jars.ivy": "/tmp/.ivy"
+    "spark.ui.prometheus.enabled": "true"
+    "spark.metrics.conf.*.sink.prometheusServlet.class": "org.apache.spark.metrics.sink.PrometheusServlet"
+    "spark.metrics.conf.*.sink.prometheusServlet.path": "/metrics/prometheus"
     "spark.eventLog.enabled": "true"
     "spark.eventLog.dir": "s3a://tmp/spark/logs"
     #"spark.kubernetes.local.dirs.tmpfs": "true"
