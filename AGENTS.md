@@ -113,3 +113,39 @@ OAuth2 Proxy runs as a sidecar container in the History Server pod. NGINX ingres
 | `docs/public/architecture.md` | Architecture diagrams |
 | `docs/public/security.md` | TLS/certificate configuration |
 | `.github/docker-build-config.json` | Defines which Dockerfiles to build per release stage |
+
+## Local CI (Helm precheck)
+
+Run the local CI before reporting any change as done. From the repository root:
+
+```sh
+act
+```
+
+`act` executes the Helm Precheck workflow (`.github/workflows/precheck.yml`), which assembles the
+umbrella chart with `./create_chart.sh` and runs the `platform-ci-toolkit` Helm precheck:
+`helm lint`, `helm template` for every profile under `chart/helm/spark-on-k8s/value-profiles/`,
+`kubeconform -strict` and the RBAC wildcard check.
+
+- The command must exit with code `0`.
+- If it fails because of your change, fix the cause and run it again.
+- If it fails for an unrelated reason, or `act` or Docker is unavailable, tell the user what
+  failed or was not run. Do not skip it silently.
+
+To run only the precheck without `act`:
+
+```sh
+./create_chart.sh
+mkdir -p .precheck
+cp -R target/chart/spark-on-k8s .precheck/spark-on-k8s
+cp -R spark-sample-apps/spark-pi-long-run-oauth2-proxy/chart/helm/sparkpioauth2proxy .precheck/sparkpioauth2proxy
+docker run --rm \
+  -e HELM_TEMPLATE_EXTRA_ARGS="--api-versions monitoring.coreos.com/v1/PodMonitor --api-versions monitoring.coreos.com/v1/ServiceMonitor --api-versions monitoring.coreos.com/v1/PrometheusRule --api-versions gateway.networking.k8s.io/v1" \
+  -v "$PWD/.precheck:/workspace" -w /workspace \
+  ghcr.io/netcracker/helm-precheck:main /workspace
+```
+
+Value profiles live in `chart/helm/spark-on-k8s/value-profiles/`:
+- `values-minimal.yaml` - required parameters only, no resources
+- `values-max.yaml` - maximum set of options that covers most cases
+- `values-saas.yaml` - SaaS-related parameters

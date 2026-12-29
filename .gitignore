@@ -7,3 +7,4 @@ extras/target/*
 
 # APM dependencies
 apm_modules/
+/.precheck/

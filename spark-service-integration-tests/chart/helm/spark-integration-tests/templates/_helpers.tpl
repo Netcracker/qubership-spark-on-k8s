@@ -1,5 +1,5 @@
 {{- define "spark-integration-tests.image" -}}
-    {{- printf "%s" .Values.image -}}
+    {{- printf "%s:%s" .Values.image.repository .Values.image.tag -}}
 {{- end -}}
 
 {{/*
@@ -13,7 +13,7 @@ Get image for base applications
 Get image for python base applications
 */}}
 {{- define "spark-py-base-application.image" -}}
-    {{- printf "%s" .Values.sparkAppPyImage -}}
+    {{- printf "%s" .Values.sparkPyAppImage -}}
 {{- end -}}
 
 {{/*
