@@ -44,7 +44,7 @@ spec:
               protocol: TCP
           env:
             - name: TAGS
-              value: {{ .Values.tags }}
+              value: {{ .Values.tags | default "" | quote }}
             - name: NAMESPACE
               valueFrom:
                 fieldRef:

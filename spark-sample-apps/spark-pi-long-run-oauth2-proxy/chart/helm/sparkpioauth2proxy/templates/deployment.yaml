@@ -249,30 +249,30 @@ spec:
           {{- end }}  
 {{- with .Values.oauth2Proxy.config.google }}
 {{- if and .adminEmail (or .serviceAccountJson .existingSecret) }}
-        - name: google-secret
-          mountPath: /google
-          readOnly: true
+          - name: google-secret
+            mountPath: /google
+            readOnly: true
 {{- end }}
 {{- end }}
 {{- if or .Values.oauth2Proxy.config.existingConfig .Values.oauth2Proxy.config.configFile }}
-        - mountPath: /etc/oauth2_proxy/oauth2_proxy.cfg
-          name: configmain
-          subPath: oauth2_proxy.cfg
+          - mountPath: /etc/oauth2_proxy/oauth2_proxy.cfg
+            name: configmain
+            subPath: oauth2_proxy.cfg
 {{- end }}
 {{- if .Values.oauth2Proxy.alphaConfig.enabled }}
-        - mountPath: /etc/oauth2_proxy/oauth2_proxy.yml
-          name: configalpha
-          subPath: oauth2_proxy.yml
+          - mountPath: /etc/oauth2_proxy/oauth2_proxy.yml
+            name: configalpha
+            subPath: oauth2_proxy.yml
 {{- end }}
 {{- if .Values.oauth2Proxy.authenticatedEmailsFile.enabled }}
-        - mountPath: /etc/oauth2-proxy
-          name: configaccesslist
-          readOnly: true
+          - mountPath: /etc/oauth2-proxy
+            name: configaccesslist
+            readOnly: true
 {{- end }}
 {{- if .Values.oauth2Proxy.htpasswdFile.enabled }}
-        - mountPath: /etc/oauth2_proxy/htpasswd
-          name: {{ template "oauth2-proxy.fullname" . }}-htpasswd-file
-          readOnly: true
+          - mountPath: /etc/oauth2_proxy/htpasswd
+            name: {{ template "oauth2-proxy.fullname" . }}-htpasswd-file
+            readOnly: true
 {{- end }}
 {{- if ne (len .Values.oauth2Proxy.extraVolumeMounts) 0 }}
 {{ toYaml .Values.oauth2Proxy.extraVolumeMounts | indent 8 }}
@@ -294,72 +294,72 @@ spec:
         {{- end }} 
 {{- with .Values.oauth2Proxy.config.google }}
 {{- if and .adminEmail (or .serviceAccountJson .existingSecret) }}
-      - name: google-secret
-        secret:
-          secretName: {{ if .existingSecret }}{{ .existingSecret }}{{ else }} {{ template "oauth2-proxy.secretName" $ }}-google{{ end }}
+        - name: google-secret
+          secret:
+            secretName: {{ if .existingSecret }}{{ .existingSecret }}{{ else }} {{ template "oauth2-proxy.secretName" $ }}-google{{ end }}
 {{- end }}
 {{- end }}
 
 {{- if .Values.oauth2Proxy.htpasswdFile.enabled }}
-      - name: {{ template "oauth2-proxy.fullname" . }}-htpasswd-file
-        secret:
-          secretName: {{ if .Values.oauth2Proxy.htpasswdFile.existingSecret }}{{ .Values.oauth2Proxy.htpasswdFile.existingSecret }}{{ else }} {{ template "oauth2-proxy.fullname" . }}-htpasswd-file {{ end }}
+        - name: {{ template "oauth2-proxy.fullname" . }}-htpasswd-file
+          secret:
+            secretName: {{ if .Values.oauth2Proxy.htpasswdFile.existingSecret }}{{ .Values.oauth2Proxy.htpasswdFile.existingSecret }}{{ else }} {{ template "oauth2-proxy.fullname" . }}-htpasswd-file {{ end }}
 {{- end }}
 
 {{- if and (.Values.oauth2Proxy.authenticatedEmailsFile.enabled) (eq .Values.oauth2Proxy.authenticatedEmailsFile.persistence "secret") }}
-      - name: configaccesslist
-        secret:
-          items:
-          - key: {{ default "restricted_user_access" .Values.oauth2Proxy.authenticatedEmailsFile.restrictedUserAccessKey }}
+        - name: configaccesslist
+          secret:
+            items:
+            - key: {{ default "restricted_user_access" .Values.oauth2Proxy.authenticatedEmailsFile.restrictedUserAccessKey }}
 {{- if .Values.oauth2Proxy.authenticatedEmailsFile.template }}
-            path: {{ .Values.oauth2Proxy.authenticatedEmailsFile.template }}
+              path: {{ .Values.oauth2Proxy.authenticatedEmailsFile.template }}
 {{- else }}
-            path: authenticated-emails-list
+              path: authenticated-emails-list
 {{- end }}
 {{- if .Values.oauth2Proxy.authenticatedEmailsFile.template }}
-          secretName: {{ .Values.oauth2Proxy.authenticatedEmailsFile.template }}
+            secretName: {{ .Values.oauth2Proxy.authenticatedEmailsFile.template }}
 {{- else }}
-          secretName: {{ template "oauth2-proxy.fullname" . }}-accesslist
+            secretName: {{ template "oauth2-proxy.fullname" . }}-accesslist
 {{- end }}
 {{- end }}
 
 {{- if or .Values.oauth2Proxy.config.existingConfig .Values.oauth2Proxy.config.configFile }}
-      - configMap:
-          defaultMode: 420
-          name: {{ if .Values.oauth2Proxy.config.existingConfig }}{{ .Values.oauth2Proxy.config.existingConfig }}{{ else }}{{ template "oauth2-proxy.fullname" . }}{{ end }}
-        name: configmain
+        - configMap:
+            defaultMode: 420
+            name: {{ if .Values.oauth2Proxy.config.existingConfig }}{{ .Values.oauth2Proxy.config.existingConfig }}{{ else }}{{ template "oauth2-proxy.fullname" . }}{{ end }}
+          name: configmain
 {{- end }}
 {{- if .Values.oauth2Proxy.alphaConfig.enabled }}
 {{- if .Values.oauth2Proxy.alphaConfig.existingConfig }}
-      - configMap:
-          defaultMode: 420
-          name: {{ .Values.oauth2Proxy.alphaConfig.existingConfig }}
-        name: configalpha
+        - configMap:
+            defaultMode: 420
+            name: {{ .Values.oauth2Proxy.alphaConfig.existingConfig }}
+          name: configalpha
 {{- else }}
-      - secret:
-          defaultMode: 420
-          secretName: {{ if .Values.oauth2Proxy.alphaConfig.existingSecret }}{{ .Values.oauth2Proxy.alphaConfig.existingSecret }}{{ else }}{{ template "oauth2-proxy.fullname" . }}-alpha{{ end }}
-        name: configalpha
+        - secret:
+            defaultMode: 420
+            secretName: {{ if .Values.oauth2Proxy.alphaConfig.existingSecret }}{{ .Values.oauth2Proxy.alphaConfig.existingSecret }}{{ else }}{{ template "oauth2-proxy.fullname" . }}-alpha{{ end }}
+          name: configalpha
 {{- end }}
 {{- end }}
 {{- if ne (len .Values.oauth2Proxy.extraVolumes) 0 }}
 {{ toYaml .Values.oauth2Proxy.extraVolumes | indent 6 }}
 {{- end }}
 {{- if and (.Values.oauth2Proxy.authenticatedEmailsFile.enabled) (eq .Values.oauth2Proxy.authenticatedEmailsFile.persistence "configmap") }}
-      - configMap:
+        - configMap:
 {{- if .Values.oauth2Proxy.authenticatedEmailsFile.template }}
-          name: {{ .Values.oauth2Proxy.authenticatedEmailsFile.template }}
+            name: {{ .Values.oauth2Proxy.authenticatedEmailsFile.template }}
 {{- else }}
-          name: {{ template "oauth2-proxy.fullname" . }}-accesslist
+            name: {{ template "oauth2-proxy.fullname" . }}-accesslist
 {{- end }}
-          items:
-          - key: {{ default "restricted_user_access" .Values.oauth2Proxy.authenticatedEmailsFile.restrictedUserAccessKey }}
+            items:
+            - key: {{ default "restricted_user_access" .Values.oauth2Proxy.authenticatedEmailsFile.restrictedUserAccessKey }}
 {{- if .Values.oauth2Proxy.authenticatedEmailsFile.template }}
-            path: {{ .Values.oauth2Proxy.authenticatedEmailsFile.template }}
+              path: {{ .Values.oauth2Proxy.authenticatedEmailsFile.template }}
 {{- else }}
-            path: authenticated-emails-list
+              path: authenticated-emails-list
 {{- end }}
-        name: configaccesslist
+          name: configaccesslist
 {{- end }}
 
       {{- if .Values.oauth2Proxy.imagePullSecrets }}

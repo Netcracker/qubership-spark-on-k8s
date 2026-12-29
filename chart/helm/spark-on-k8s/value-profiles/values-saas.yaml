@@ -1,0 +1,131 @@
+# SaaS deployment: Qubership platform integration parameters.
+PAAS_PLATFORM: k8s
+
+metrics:
+  enable: true
+grafanaApplicationDashboard:
+  enable: true
+grafanadashboard:
+  enable: true
+prometheusRules:
+  alert:
+    enable: true
+appServiceMonitor:
+  enable: true
+
+certManagerIntegration:
+  enabled: true
+  secretName: spark-services-tls-certificate
+  duration: 365
+  clusterIssuerName: platform-ca
+  subjectAlternativeName:
+    additionalDnsNames:
+      - spark.example.com
+
+spark-operator:
+  openShift:
+    omit: true
+  controller:
+    resources:
+      limits:
+        cpu: 500m
+        memory: 1Gi
+      requests:
+        cpu: 200m
+        memory: 300Mi
+    podSecurityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+      runAsUser: 185
+  webhook:
+    resources:
+      limits:
+        cpu: 500m
+        memory: 1Gi
+      requests:
+        cpu: 200m
+        memory: 300Mi
+    podSecurityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+      runAsUser: 185
+  spark:
+    jobNamespaces:
+      - spark-apps
+    serviceAccount:
+      name: sparkapps-sa
+
+spark-history-server:
+  enabled: true
+  PAAS_PLATFORM: k8s
+  GATEWAY_SYSTEM_NAME: default-external-gateway
+  GATEWAY_SYSTEM_NAMESPACE: gateway-system
+  ingress:
+    enabled: false
+  gateway:
+    enabled: true
+    hostnames:
+      - spark-history-server.example.com
+  s3:
+    enabled: true
+    endpoint: http://minio.svc:9000
+    accesskey: minio
+    secretkey: minio-secret
+    jceksPassword: jceks-password
+  logDirectory: s3a://tmp/spark/logs
+  s3InitJob:
+    enabled: true
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+
+spark-thrift-server:
+  enabled: true
+  PAAS_PLATFORM: k8s
+  ingress:
+    enabled: true
+    host: spark-thrift-server.example.com
+    path: /
+  s3:
+    endpoint: http://minio.svc:9000
+    accesskey: minio
+    secretkey: minio-secret
+  hivemetastore:
+    uri: thrift://hive-metastore.hive-metastore.svc:9083
+    warehouse: s3a://thrift/warehouse
+  resources:
+    limits:
+      cpu: 2
+      memory: 4Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  securityContext:
+    capabilities:
+      drop:
+        - ALL
+    runAsUser: 185
+    runAsNonRoot: true
+    allowPrivilegeEscalation: false
+    seccompProfile:
+      type: RuntimeDefault
+
+spark-integration-tests:
+  enabled: false
+
+statusProvisioner:
+  enabled: true
+  priorityClassName: platform-medium
+  resources:
+    requests:
+      memory: 200Mi
+      cpu: 200m
+    limits:
+      memory: 200Mi
+      cpu: 200m

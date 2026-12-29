@@ -1,0 +1,7 @@
+# Minimal deployment: required parameters only, no resources.
+spark-operator:
+  spark:
+    jobNamespaces:
+      - spark-apps
+    serviceAccount:
+      name: sparkapps-sa

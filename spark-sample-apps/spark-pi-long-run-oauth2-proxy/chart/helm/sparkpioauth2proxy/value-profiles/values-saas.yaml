@@ -1,0 +1,31 @@
+# SaaS deployment: Qubership platform integration parameters.
+oauth2Proxy:
+  replicas: 1
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+  config:
+    clientID: spark-history
+    clientSecret: change-me
+    cookieSecret: change-me-cookie-secret
+    cookieName: _oauth2_proxy
+    configFile: |
+      email_domains=[ "*" ]
+      provider="keycloak-oidc"
+      oidc_issuer_url="https://keycloak.example.com/auth/realms/example"
+      login_url="https://keycloak.example.com/auth/realms/example"
+      redirect_url="https://oauth2-proxy.example.com/oauth2/callback"
+      cookie_secure=true
+      upstreams=["http://spark-pi-long-run-99-ui-svc.spark-gcp-apps.svc:4040"]
+  ingress:
+    enabled: true
+    hosts:
+      - oauth2-proxy.example.com
+  metrics:
+    enabled: true
+    servicemonitor:
+      enabled: true

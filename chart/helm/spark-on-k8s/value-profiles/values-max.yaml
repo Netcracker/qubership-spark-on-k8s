@@ -1,0 +1,129 @@
+# Maximum set of options that covers most deployment cases.
+metrics:
+  enable: true
+grafanaApplicationDashboard:
+  enable: true
+grafanadashboard:
+  enable: true
+prometheusRules:
+  alert:
+    enable: true
+    cpuThreshold: 85
+    memoryThreshold: 85
+appServiceMonitor:
+  enable: true
+
+certManagerIntegration:
+  enabled: true
+  secretName: spark-services-tls-certificate
+  duration: 365
+  clusterIssuerName: platform-ca
+  subjectAlternativeName:
+    additionalDnsNames:
+      - spark.example.com
+
+spark-operator:
+  image:
+    registry: ghcr.io
+    repository: netcracker/qubership-spark-operator
+    tag: main
+  openShift:
+    omit: true
+  controller:
+    resources:
+      limits:
+        cpu: 500m
+        memory: 1Gi
+      requests:
+        cpu: 200m
+        memory: 300Mi
+  webhook:
+    resources:
+      limits:
+        cpu: 500m
+        memory: 1Gi
+      requests:
+        cpu: 200m
+        memory: 300Mi
+  spark:
+    jobNamespaces:
+      - spark-apps
+    serviceAccount:
+      name: sparkapps-sa
+  prometheus:
+    podMonitor:
+      create: true
+      labels:
+        app.kubernetes.io/component: monitoring
+
+spark-history-server:
+  enabled: true
+  replicas: 2
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+  ingress:
+    enabled: true
+    host: spark-history-server.example.com
+    path: /
+    tls:
+      enabled: true
+      secretName: spark-history-server-tls
+  s3:
+    enabled: true
+    endpoint: http://minio.svc:9000
+    accesskey: minio
+    secretkey: minio-secret
+    jceksPassword: jceks-password
+  logDirectory: s3a://tmp/spark/logs
+  s3InitJob:
+    enabled: true
+
+spark-thrift-server:
+  enabled: true
+  replicas: 1
+  ingress:
+    enabled: true
+    host: spark-thrift-server.example.com
+    path: /
+  s3:
+    endpoint: http://minio.svc:9000
+    accesskey: minio
+    secretkey: minio-secret
+  hivemetastore:
+    uri: thrift://hive-metastore.hive-metastore.svc:9083
+    warehouse: s3a://thrift/warehouse
+  resources:
+    limits:
+      cpu: 2
+      memory: 4Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+spark-integration-tests:
+  enabled: true
+  sparkOperatorControllerDeploymentName: sparkoperator-spark-operator-controller
+  sparkOperatorWebhookDeploymentName: sparkoperator-spark-operator-webhook
+  sparkAppsServiceAccount: sparkapps-sa
+  s3:
+    endpointUrl: http://minio.svc:9000
+    accessKey: minio
+    secretKey: minio-secret
+    bucketName: test-bucket
+    dbName: test-db
+    tableName: test-table
+
+statusProvisioner:
+  enabled: true
+  resources:
+    requests:
+      memory: 200Mi
+      cpu: 200m
+    limits:
+      memory: 200Mi
+      cpu: 200m

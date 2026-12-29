@@ -127,5 +127,11 @@ statusProvisioner:
   labels: {}
 certManagerIntegration:
   enabled: false
+  secretName: spark-operator-services-tls-certificate
+  duration: 365
+  subjectAlternativeName:
+    additionalDnsNames: []
+    additionalIpAddresses: []
+  clusterIssuerName: ~
 openShift:
   omit: true  
