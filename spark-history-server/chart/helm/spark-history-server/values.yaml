@@ -5,11 +5,21 @@
 
 replicas: 1
 
+PAAS_PLATFORM: "KUBERNETES"
+GATEWAY_SYSTEM_NAME: "default-external-gateway"
+GATEWAY_SYSTEM_NAMESPACE: "gateway-system"
+checkDeprecation: false
+extraEnv: []
+extraVolumeMounts: []
+extraVolumes: []
+openShift:
+  omit: true
 
 image:
   repository: ghcr.io/netcracker/qubership-spark-customized
   pullPolicy: IfNotPresent
   tag: main
+  command: []
 
 imagePullSecrets: []
 nameOverride: ""
@@ -49,12 +59,14 @@ service:
   externalPort: 80
   internalPort: 18080
   type: ClusterIP
+  port: ~
 
 ingress:
   # Set to true/false to override, or null to derive from the presence of Gateway API CRDs (disabled when gateway.networking.k8s.io/v1 is available).
   enabled: ~
   host: spark-history-server.your.cloud.qubership.org
   path: /
+  extraPaths: []
     # kubernetes.io/ingress.class: nginx
   # nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   # host: 'spark-history-server.your.cloud.qubership.org'
@@ -76,6 +88,7 @@ certManagerInegration:
   enabled: false
   secretName: spark-history-server-services-tls-certificate
   duration: 365
+  secretMounts: []
   subjectAlternativeName:
     additionalDnsNames: [ ]
     additionalIpAddresses: [ ]
@@ -150,6 +163,7 @@ s3:
   accesskey: yourminioaccesskey
   secretkey: yourminiosecretkey
   jceksPassword: yourjceksPassword
+  sslInsecure: false
 
 hdfs:
   enabled: false
@@ -158,9 +172,19 @@ hdfs:
 
 oauth2Proxy:
   enabled: false
+  nameOverride: ""
+  namespaceOverride: ""
+  replicas: 1
+  commonAnnotations: {}
+  commonLabels: {}
+  containerPort: ~
+  lifecycle: {}
+  redis:
+    enabled: false
   gateway:
     # Set to true/false to override, or null to derive from the presence of Gateway API CRDs (enabled when gateway.networking.k8s.io/v1 is available).
     enabled: ~
+    annotations: {}
     hostnames: []
     parentRefs:
       - group: gateway.networking.k8s.io
@@ -205,6 +229,7 @@ oauth2Proxy:
   config:
     # Add config annotations
     annotations: {}
+    existingSecret: ""
     # OAuth client ID
     clientID: "XXXXXXX"
     # OAuth client secret
@@ -449,6 +474,10 @@ oauth2Proxy:
 
   service:
     type: ClusterIP
+    clusterIP: ""
+    loadBalancerIP: ""
+    loadBalancerSourceRanges: []
+    nodePort: ~
     # when service.type is ClusterIP ...
     # clusterIP: 192.0.2.20
     # when service.type is LoadBalancer ...
@@ -501,6 +530,9 @@ oauth2Proxy:
   ingress:
     # Set to true/false to override, or null to derive from the presence of Gateway API CRDs (disabled when gateway.networking.k8s.io/v1 is available).
     enabled: ~
+    className: ""
+    extraPaths: []
+    tls: []
     # className: nginx
     path: /
     # Only used if API capabilities (networking.k8s.io/v1) allow it
@@ -692,6 +724,7 @@ oauth2Proxy:
     minReplicas: 1
     maxReplicas: 10
     targetCPUUtilizationPercentage: 80
+    targetMemoryUtilizationPercentage: ~
     # targetMemoryUtilizationPercentage: 80
     annotations: {}
     # Configure HPA behavior policies for scaling if needed
@@ -843,6 +876,7 @@ oauth2Proxy:
     enabled: false
     # Serve Prometheus metrics on this port
     port: 44180
+    nodePort: ~
     # when service.type is NodePort ...
     # nodePort: 44180
     # Protocol set on the service for the metrics port

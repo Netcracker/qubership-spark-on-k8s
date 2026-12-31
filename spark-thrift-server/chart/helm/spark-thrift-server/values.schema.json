@@ -26,7 +26,8 @@
           "default": "main",
           "description": "This overrides the image tag."
         }
-      }
+      },
+      "description": "Container image configuration for the Spark Thrift Server."
     },
     "imagePullSecrets": {
       "type": "array",
@@ -67,7 +68,8 @@
           "default": "spark-thrift-sa",
           "description": "The optional name for the Spark thrift Server service account."
         }
-      }
+      },
+      "description": "Service account configuration for the Spark Thrift Server pods."
     },
     "podAnnotations": {
       "type": "object",
@@ -80,13 +82,11 @@
     "podSecurityContext": {
       "description": "Pod-level security context for spark-thrift-server pods.",
       "type": "object",
-      "$ref": "#/definitions/io.k8s.api.core.v1.PodSecurityContext",
       "default": {}
     },
     "securityContext": {
       "type": "object",
       "description": "Container-level security context for the spark-thrift-server Pod.",
-      "$ref": "#/definitions/io.k8s.api.core.v1.SecurityContext",
       "default": {}
     },
     "priorityClassName": {
@@ -136,7 +136,8 @@
                   "default": 30204,
                   "description": "The Thrift server's node port."
                 }
-              }
+              },
+              "description": "Thrift Server port configuration."
             },
             "sparkDriverPort": {
               "type": "object",
@@ -161,7 +162,8 @@
                   "default": 7078,
                   "description": "The Thrift server's driver target port."
                 }
-              }
+              },
+              "description": "Spark driver port configuration."
             },
             "sparkUIPort": {
               "type": "object",
@@ -191,7 +193,8 @@
                   "default": 30868,
                   "description": "The Thrift server's node port."
                 }
-              }
+              },
+              "description": "Spark UI port configuration."
             },
             "additionalPorts": {
               "type": "array",
@@ -209,9 +212,11 @@
               ],
               "description": "Declaration of additional ports."
             }
-          }
+          },
+          "description": "Service port definitions for the Spark Thrift Server."
         }
-      }
+      },
+      "description": "Kubernetes Service configuration for the Spark Thrift Server."
     },
     "ingress": {
       "type": "object",
@@ -242,12 +247,20 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Annotations to add to the Spark Thrift Server Ingress.",
+          "default": {},
+          "additionalProperties": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "description": "Ingress configuration for the Spark Thrift Server."
     },
     "resources": {
       "type": "object",
-      "$ref": "#/definitions/io.k8s.api.core.v1.ResourceRequirements",
       "description": "Compute Resources required by spark-thrift-server container. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
       "default": {
         "limits": {
@@ -283,7 +296,8 @@
           "default": "miniosecretkey",
           "description": "The S3 storage secret key."
         }
-      }
+      },
+      "description": "S3 storage configuration."
     },
     "hivemetastore": {
       "type": "object",
@@ -298,7 +312,8 @@
           "default": "s3a://thrift/warehouse",
           "description": "The bucket in S3 to store data."
         }
-      }
+      },
+      "description": "Hive Metastore connection configuration."
     },
     "sparkMasterUri": {
       "type": "string",
@@ -313,6 +328,11 @@
     "PAAS_PLATFORM": {
       "type": "string",
       "description": "The PaaS platform where spark is being deployed to."
+    },
+    "hiveConfigSecret": {
+      "type": "object",
+      "description": "Hive configuration secret contents used by the Spark Thrift Server.",
+      "default": {}
     }
   },
   "additionalProperties": true

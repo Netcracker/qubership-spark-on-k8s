@@ -382,6 +382,7 @@
       "additionalProperties": false
     },
     "io.k8s.apimachinery.pkg.api.resource.Quantity": {
+      "description": "Kubernetes resource quantity value.",
       "oneOf": [
         {
           "type": "string"
