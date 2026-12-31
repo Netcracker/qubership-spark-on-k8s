@@ -11,7 +11,8 @@
           "default": "spark-integration-tests-runner",
           "description": "The parameter specifies the name of the Spark integration tests' service."
         }
-      }
+      },
+      "description": "Kubernetes Service configuration for integration tests."
     },
     "serviceAccount": {
       "type": "object",
@@ -26,7 +27,8 @@
           "default": "spark-integration-tests",
           "description": "The parameter specifies the name of the service account that is used to deploy Spark Integration Tests."
         }
-      }
+      },
+      "description": "Service account configuration for integration tests."
     },
     "image": {
       "type": "object",
@@ -72,7 +74,8 @@
           "default": "apps/v1/{{ .Release.Namespace }}/deployments/spark-integration-tests-runner",
           "description": "The parameter (optional) specifies the path to Custom Resource that should be used for the write status of auto-tests execution. The value is processed as a Helm template, so expressions such as '{{ .Release.Namespace }}' are evaluated at render time."
         }
-      }
+      },
+      "description": "Custom resource status writing configuration for integration tests."
     },
     "prometheusUrl": {
       "type": "string",
@@ -80,7 +83,6 @@
       "description": "The parameter specifies the path to Custom Resource that should be used for the write status of auto-tests execution."
     },
     "resources": {
-      "$ref": "#/definitions/io.k8s.api.core.v1.ResourceRequirements",
       "description": "Compute Resources required by spark-integration-tests container. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
       "default": {
         "limits": {
@@ -91,7 +93,8 @@
           "cpu": "50m",
           "memory": "256Mi"
         }
-      }
+      },
+      "type": "object"
     },
     "sparkAppImage": {
       "type": "string",
@@ -106,7 +109,6 @@
     "podSecurityContext": {
       "type": "object",
       "description": "Pod-level security context for the spark-integration-tests Pod.",
-      "$ref": "#/definitions/io.k8s.api.core.v1.PodSecurityContext",
       "default": {}
     },
     "priorityClassName": {
@@ -120,7 +122,6 @@
     "securityContext": {
       "type": "object",
       "description": "Container-level security context for the status provisionor Pod.",
-      "$ref": "#/definitions/io.k8s.api.core.v1.SecurityContext",
       "default": {
         "capabilities": {
           "drop": [
@@ -168,7 +169,8 @@
           "default": "test-table",
           "description": "Name of the table used in integration tests."
         }
-      }
+      },
+      "description": "S3 storage configuration used by integration tests."
     },
     "volcanoIntegrationTests": {
       "type": "object",
@@ -178,7 +180,8 @@
           "default": false,
           "description": "Whether to enable Volcano integration tests. If true, the Spark integration tests will include tests that verify the integration between the Spark Operator and Volcano scheduler. If false, these tests will be skipped."
         }
-      }
+      },
+      "description": "Volcano integration test configuration."
     },
     "sparkHiveIntegrationTests": {
       "type": "object",
@@ -193,7 +196,8 @@
           "default": "ghcr.io/netcracker/qubership-tests-spark-hive-connection:main",
           "description": "Docker image for the Spark-Hive integration tests."
         }
-      }
+      },
+      "description": "Spark-Hive integration test configuration."
     },
     "sparkHiveSeaweedfsIntegrationTests": {
       "type": "object",
@@ -218,11 +222,47 @@
           "default": "test-table",
           "description": "Table name used by the test."
         }
-      }
+      },
+      "description": "Spark-Hive-SeaweedFS integration test configuration."
     },
     "PAAS_PLATFORM": {
       "type": "string",
       "description": "The PaaS platform where spark is being deployed to."
+    },
+    "affinity": {
+      "type": "object",
+      "default": {},
+      "description": "Affinity scheduling rules for the integration tests pod."
+    },
+    "fullnameOverride": {
+      "type": "string",
+      "default": "",
+      "description": "Override the fully qualified name of the integration tests resources."
+    },
+    "nameOverride": {
+      "type": "string",
+      "default": "",
+      "description": "Override the name of the integration tests resources."
+    },
+    "sparkAppsServiceAccount": {
+      "type": "string",
+      "default": "sparkapps-sa",
+      "description": "Service account used by Spark applications created during tests."
+    },
+    "sparkOperatorControllerDeploymentName": {
+      "type": "string",
+      "default": "sparkoperator-spark-operator-controller",
+      "description": "Deployment name of the Spark Operator controller."
+    },
+    "sparkOperatorWebhookDeploymentName": {
+      "type": "string",
+      "default": "sparkoperator-spark-operator-webhook",
+      "description": "Deployment name of the Spark Operator webhook."
+    },
+    "tags": {
+      "type": "string",
+      "default": "",
+      "description": "Additional tags controlling which integration tests are executed."
     }
   },
   "additionalProperties": true

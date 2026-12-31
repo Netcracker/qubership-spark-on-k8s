@@ -55,6 +55,8 @@ grafanadashboard:
 prometheusRules:
   alert:
     enable: false
+    cpuThreshold: 90
+    memoryThreshold: 90
 appServiceMonitor:
   enable: false
 spark-history-server:
@@ -128,4 +130,7 @@ statusProvisioner:
 certManagerIntegration:
   enabled: false
 openShift:
-  omit: true  
+  omit: true
+extraSecrets: {}
+labels: {}
+PAAS_PLATFORM: "KUBERNETES"

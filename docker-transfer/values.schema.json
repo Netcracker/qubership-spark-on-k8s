@@ -52,7 +52,8 @@
           "default": [],
           "description": "Image pull secrets for private image registry."
         }
-      }
+      },
+      "description": "Container image configuration for the Spark Operator."
     },
     "hook": {
       "type": "object",
@@ -80,7 +81,8 @@
               "default": "",
               "description": "Image tag."
             }
-          }
+          },
+          "description": "Container image configuration for the Helm hook Job."
         },
         "nodeSelector": {
           "type": "object",
@@ -99,8 +101,33 @@
           },
           "default": [],
           "description": "List of node taints to tolerate for the Helm hook Job."
+        },
+        "annotations": {
+          "type": "object",
+          "default": {},
+          "description": "Annotations to add to the Helm hook Job."
+        },
+        "labels": {
+          "type": "object",
+          "default": {},
+          "description": "Labels to add to the Helm hook Job."
+        },
+        "resources": {
+          "type": "object",
+          "default": {
+            "requests": {
+              "cpu": "100m",
+              "memory": "64Mi"
+            },
+            "limits": {
+              "cpu": "100m",
+              "memory": "64Mi"
+            }
+          },
+          "description": "Compute resource requirements for the Helm hook Job."
         }
-      }
+      },
+      "description": "Helm hook Job configuration."
     },
     "controller": {
       "type": "object",
@@ -127,10 +154,12 @@
             "type": "object",
             "properties": {
               "name": {
-                "type": "string"
+                "type": "string",
+                "description": "controller.featureGates.name configuration."
               },
               "enabled": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "controller.featureGates.enabled configuration."
               }
             },
             "required": [
@@ -167,7 +196,8 @@
               "default": "2s",
               "description": "Leader election retry period."
             }
-          }
+          },
+          "description": "Controller leader election configuration."
         },
         "workers": {
           "type": "integer",
@@ -207,7 +237,8 @@
               "default": true,
               "description": "Specifies whether to create service for Spark web UI."
             }
-          }
+          },
+          "description": "Controller UI Service configuration."
         },
         "uiIngress": {
           "type": "object",
@@ -240,7 +271,8 @@
                 "type": "string"
               }
             }
-          }
+          },
+          "description": "Controller UI Ingress configuration."
         },
         "batchScheduler": {
           "type": "object",
@@ -263,7 +295,8 @@
               "default": "",
               "description": "Default batch scheduler to be used if not specified by the user. If specified, this value must be either volcano or yunikorn. Specifying any other value will cause the controller to error on startup."
             }
-          }
+          },
+          "description": "Batch scheduler integration configuration."
         },
         "serviceAccount": {
           "type": "object",
@@ -291,7 +324,8 @@
               "default": true,
               "description": "Auto-mount service account token to the controller pods."
             }
-          }
+          },
+          "description": "Controller service account configuration."
         },
         "rbac": {
           "type": "object",
@@ -309,7 +343,8 @@
                 "type": "string"
               }
             }
-          }
+          },
+          "description": "Controller RBAC configuration."
         },
         "labels": {
           "type": "object",
@@ -368,7 +403,6 @@
         "podSecurityContext": {
           "description": "Security context for controller pods.",
           "type": "object",
-          "$ref": "#/definitions/io.k8s.api.core.v1.PodSecurityContext",
           "default": {
             "fsGroup": 185
           }
@@ -412,14 +446,13 @@
           ]
         },
         "resources": {
-          "$ref": "#/definitions/io.k8s.api.core.v1.ResourceRequirements",
           "description": "Pod resource requests and limits for controller containers. Note, that each job submission will spawn a JVM within the controller pods using /usr/local/openjdk-11/bin/java -Xmx128m. Kubernetes may kill these Java processes at will to enforce resource limits. When that happens, you will see the following error: 'failed to run spark-submit for SparkApplication [...]: signal: killed' - when this happens, you may want to increase memory limits.",
-          "default": {}
+          "default": {},
+          "type": "object"
         },
         "securityContext": {
           "type": "object",
           "description": "Security context for controller containers.",
-          "$ref": "#/definitions/io.k8s.api.core.v1.SecurityContext",
           "default": {
             "readOnlyRootFilesystem": true,
             "privileged": false,
@@ -462,7 +495,8 @@
               "default": 1,
               "description": "The number of pods that must be available. Require controller.replicas to be greater than 1"
             }
-          }
+          },
+          "description": "Controller PodDisruptionBudget configuration."
         },
         "pprof": {
           "type": "object",
@@ -482,7 +516,8 @@
               "default": "pprof",
               "description": "Specifies pprof service port name."
             }
-          }
+          },
+          "description": "Controller pprof profiling configuration."
         },
         "workqueueRateLimiter": {
           "type": "object",
@@ -510,11 +545,58 @@
                   "default": "6h",
                   "description": "Specifies the maximum delay duration for the workqueue rate limiter."
                 }
-              }
+              },
+              "description": "Maximum delay for the controller workqueue rate limiter."
             }
-          }
+          },
+          "description": "Controller workqueue rate limiter configuration."
+        },
+        "defaultServiceAccount": {
+          "type": "string",
+          "default": "",
+          "description": "Default service account used by Spark driver and executor pods."
+        },
+        "defaultTimeToLiveSeconds": {
+          "type": "integer",
+          "default": 0,
+          "description": "Default time-to-live in seconds for SparkApplication resources."
+        },
+        "deploymentAnnotations": {
+          "type": "object",
+          "default": {},
+          "description": "Annotations to add to the Spark Operator controller deployment."
+        },
+        "driverPodDisruptionBudget": {
+          "type": "object",
+          "properties": {
+            "enable": {
+              "type": "boolean",
+              "default": false,
+              "description": "Whether to create a PodDisruptionBudget for Spark driver pods."
+            }
+          },
+          "description": "controller.driverPodDisruptionBudget configuration."
+        },
+        "hostUsers": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "description": "Whether to share the host user namespace for controller pods."
+        },
+        "kubeAPIBurst": {
+          "type": "integer",
+          "default": 30,
+          "description": "Maximum burst for throttling requests to the Kubernetes API."
+        },
+        "kubeAPIQPS": {
+          "type": "integer",
+          "default": 20,
+          "description": "Maximum QPS for requests to the Kubernetes API."
         }
-      }
+      },
+      "description": "Spark Operator controller configuration."
     },
     "webhook": {
       "type": "object",
@@ -557,7 +639,8 @@
               "default": "2s",
               "description": "Leader election retry period."
             }
-          }
+          },
+          "description": "Webhook leader election configuration."
         },
         "logLevel": {
           "type": "string",
@@ -597,7 +680,8 @@
               "default": false,
               "description": "Specifies whether to enable the ResourceQuota enforcement for SparkApplication resources."
             }
-          }
+          },
+          "description": "Webhook resource quota enforcement configuration."
         },
         "serviceAccount": {
           "type": "object",
@@ -625,7 +709,8 @@
               "default": true,
               "description": "Auto-mount service account token to the webhook pods."
             }
-          }
+          },
+          "description": "Webhook service account configuration."
         },
         "rbac": {
           "type": "object",
@@ -643,7 +728,8 @@
                 "type": "string"
               }
             }
-          }
+          },
+          "description": "Webhook RBAC configuration."
         },
         "labels": {
           "type": "object",
@@ -708,7 +794,6 @@
         "podSecurityContext": {
           "type": "object",
           "description": "Security context for webhook pods.",
-          "$ref": "#/definitions/io.k8s.api.core.v1.PodSecurityContext",
           "default": {
             "fsGroup": 185
           }
@@ -753,14 +838,13 @@
           "description": "Volume mounts for webhook containers."
         },
         "resources": {
-          "$ref": "#/definitions/io.k8s.api.core.v1.ResourceRequirements",
           "description": "Pod resource requests and limits for webhook pods.",
-          "default": {}
+          "default": {},
+          "type": "object"
         },
         "securityContext": {
           "type": "object",
           "description": "Security context for webhook containers.",
-          "$ref": "#/definitions/io.k8s.api.core.v1.SecurityContext",
           "default": {
             "readOnlyRootFilesystem": true,
             "privileged": false,
@@ -781,10 +865,10 @@
               }
             },
             "seLinuxOptions": {
-              "$ref": "#/definitions/io.k8s.api.core.v1.SELinuxOptions"
+              "type": "object"
             },
             "appArmorProfile": {
-              "$ref": "#/definitions/io.k8s.api.core.v1.AppArmorProfile"
+              "type": "object"
             }
           }
         },
@@ -801,9 +885,34 @@
               "default": 1,
               "description": "The number of pods that must be available. Require webhook.replicas to be greater than 1."
             }
-          }
+          },
+          "description": "Webhook PodDisruptionBudget configuration."
+        },
+        "deploymentAnnotations": {
+          "type": "object",
+          "default": {},
+          "description": "Annotations to add to the Spark Operator webhook deployment."
+        },
+        "hostUsers": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "description": "Whether to share the host user namespace for webhook pods."
+        },
+        "kubeAPIBurst": {
+          "type": "integer",
+          "default": 30,
+          "description": "Maximum burst for throttling requests to the Kubernetes API."
+        },
+        "kubeAPIQPS": {
+          "type": "integer",
+          "default": 20,
+          "description": "Maximum QPS for requests to the Kubernetes API."
         }
-      }
+      },
+      "description": "Spark Operator webhook configuration."
     },
     "spark": {
       "type": "object",
@@ -824,40 +933,7 @@
             "null"
           ],
           "default": null,
-          "description": "Namespace label selector, in addition to jobNamespaces. Object with matchLabels and/or matchExpressions; the string form was removed in v2.6.0. Namespaces matching this selector will be watched in addition to those in jobNamespaces. When set alongside jobNamespaces, each webhook is registered twice (names then labels). Spark RBAC covers jobNamespaces only; create it yourself for label-selected namespaces.",
-          "properties": {
-            "matchLabels": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            },
-            "matchExpressions": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "key": {
-                    "type": "string"
-                  },
-                  "operator": {
-                    "type": "string"
-                  },
-                  "values": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "required": [
-                  "key",
-                  "operator"
-                ]
-              }
-            }
-          },
-          "additionalProperties": false
+          "description": "Namespace label selector, in addition to jobNamespaces. Object with matchLabels and/or matchExpressions; the string form was removed in v2.6.0. Namespaces matching this selector will be watched in addition to those in jobNamespaces."
         },
         "serviceAccount": {
           "type": "object",
@@ -885,7 +961,8 @@
               "default": true,
               "description": "Auto-mount service account token to the spark applications pods."
             }
-          }
+          },
+          "description": "Service account configuration for Spark jobs."
         },
         "rbac": {
           "type": "object",
@@ -900,9 +977,11 @@
               "default": {},
               "description": "Optional annotations for the spark application RBAC resources."
             }
-          }
+          },
+          "description": "RBAC configuration for Spark jobs."
         }
-      }
+      },
+      "description": "Spark job and application configuration."
     },
     "prometheus": {
       "type": "object",
@@ -935,17 +1014,23 @@
               "default": "",
               "description": "Metrics prefix, will be added to all exported metrics."
             },
-            "jobStartLatencyBuckets":{
-              "type":"string",
-              "default":"30,60,90,120,150,180,210,240,270,300",
-              "description":"Job Start Latency histogram buckets. Specified in seconds."
+            "jobStartLatencyBuckets": {
+              "type": "string",
+              "default": "30,60,90,120,150,180,210,240,270,300",
+              "description": "Job Start Latency histogram buckets. Specified in seconds."
             },
             "labels": {
               "type": "string",
               "default": "",
               "description": "Labels to be added to the Spark Operator standard metrics, e.g., label1Key,label2Key. Defaults to 'app_type' if not set."
+            },
+            "jobSubmitLatencyBuckets": {
+              "type": "string",
+              "default": "0.5,1,2,4,8,16,32,64,128,256",
+              "description": "Buckets for the Spark job submission latency Prometheus metric."
             }
-          }
+          },
+          "description": "Prometheus metric configuration."
         },
         "podMonitor": {
           "type": "object",
@@ -981,13 +1066,16 @@
                   "default": "5s",
                   "description": "The interval at which to scrape the controller pods for metrics in the PodMonitor"
                 }
-              }
+              },
+              "description": "Pod metrics endpoint configuration for the PodMonitor."
             }
-          }
+          },
+          "description": "Prometheus PodMonitor configuration."
         }
-      }
+      },
+      "description": "Prometheus metrics configuration."
     },
-    "certManager":{
+    "certManager": {
       "type": "object",
       "properties": {
         "enable": {
@@ -1000,17 +1088,18 @@
           "default": {},
           "description": "The reference to the issuer."
         },
-       "duration":{
+        "duration": {
           "type": "string",
           "default": "",
           "description": "The duration of the certificate validity (e.g. 2160h). See cert-manager.io/v1.Certificate."
-       },
-       "renewBefore":{
+        },
+        "renewBefore": {
           "type": "string",
           "default": "",
           "description": "The duration before the certificate expiration to renew the certificate (e.g. 720h). See cert-manager.io/v1.Certificate."
         }
-      }
+      },
+      "description": "cert-manager integration configuration."
     },
     "PAAS_PLATFORM": {
       "type": "string",

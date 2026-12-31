@@ -5,6 +5,9 @@
 
 replicas: 1
 
+PAAS_PLATFORM: "KUBERNETES"
+hiveConfigSecret: {}
+
 
 image:
   repository: ghcr.io/netcracker/qubership-tests-spark-hive-connection
@@ -63,6 +66,7 @@ ingress:
   enabled: true
   host: ""
   path: /
+  annotations: {}
   # kubernetes.io/ingress.class: nginx
   # nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   # host: 'spark-thrift-server.minio.your.cloud.qubeship.com'

@@ -16,7 +16,8 @@
           "default": true,
           "description": "Enable internal metrics (deprecated)"
         }
-      }
+      },
+      "description": "Metrics configuration (deprecated)."
     },
     "grafanaApplicationDashboard": {
       "type": "object",
@@ -26,7 +27,8 @@
           "default": false,
           "description": "The string to submit a Grafana dashboard for applications"
         }
-      }
+      },
+      "description": "Grafana application dashboard configuration."
     },
     "grafanadashboard": {
       "type": "object",
@@ -36,7 +38,8 @@
           "default": false,
           "description": "The string to submit a Grafana dashboard"
         }
-      }
+      },
+      "description": "Grafana dashboard configuration."
     },
     "prometheusRules": {
       "type": "object",
@@ -48,10 +51,22 @@
               "type": "boolean",
               "default": false,
               "description": "Whether to enable Prometheus alerts for spark-operator."
+            },
+            "cpuThreshold": {
+              "type": "integer",
+              "default": 90,
+              "description": "CPU usage percentage threshold that triggers an alert."
+            },
+            "memoryThreshold": {
+              "type": "integer",
+              "default": 90,
+              "description": "Memory usage percentage threshold that triggers an alert."
             }
-          }
+          },
+          "description": "Alert configuration for Spark Operator Prometheus rules."
         }
-      }
+      },
+      "description": "Prometheus alert rules configuration."
     },
     "appServiceMonitor": {
       "type": "object",
@@ -61,7 +76,8 @@
           "default": false,
           "description": "The string to submit a service monitor for Spark applications."
         }
-      }
+      },
+      "description": "ServiceMonitor configuration for Spark applications."
     },
     "spark-history-server": {
       "type": "object",
@@ -84,7 +100,6 @@
         "podSecurityContext": {
           "type": "object",
           "description": "Pod-level security context for the status provisionor Pod.",
-          "$ref": "#/definitions/io.k8s.api.core.v1.PodSecurityContext",
           "default": {
             "runAsNonRoot": true,
             "seccompProfile": {
@@ -96,7 +111,6 @@
         "securityContext": {
           "type": "object",
           "description": "Container-level security context for the status provisionor Pod.",
-          "$ref": "#/definitions/io.k8s.api.core.v1.SecurityContext",
           "default": {
             "privileged": false,
             "allowPrivilegeEscalation": false,
@@ -122,7 +136,6 @@
           "description": "The parameter specifies if the status provisioner job is deployed."
         },
         "resources": {
-          "$ref": "#/definitions/io.k8s.api.core.v1.ResourceRequirements",
           "description": "Compute Resources required by status provisioner container. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
           "default": {
             "limits": {
@@ -133,7 +146,8 @@
               "cpu": "200m",
               "memory": "200Mi"
             }
-          }
+          },
+          "type": "object"
         },
         "image": {
           "type": "string",
@@ -163,7 +177,8 @@
             "type": "string"
           }
         }
-      }
+      },
+      "description": "Deployment status provisioner configuration."
     },
     "certManagerIntegration": {
       "type": "object",
@@ -172,8 +187,49 @@
           "type": "boolean",
           "default": false,
           "description": "Whether to enable cert-manager integration for automatic TLS certificate management for the Spark Operator."
+        },
+        "secretName": {
+          "type": "string",
+          "default": "spark-operator-services-tls-certificate",
+          "description": "Name of the secret containing the generated TLS certificate."
+        },
+        "duration": {
+          "type": "integer",
+          "default": 365,
+          "description": "Validity duration of generated certificates in days."
+        },
+        "clusterIssuerName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "description": "Name of the cert-manager ClusterIssuer to use. If not set, a self-signed Issuer is used."
+        },
+        "subjectAlternativeName": {
+          "type": "object",
+          "description": "Additional subject alternative names for generated certificates.",
+          "properties": {
+            "additionalDnsNames": {
+              "type": "array",
+              "default": [],
+              "description": "Additional DNS names to include in the certificate.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "additionalIpAddresses": {
+              "type": "array",
+              "default": [],
+              "description": "Additional IP addresses to include in the certificate.",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
         }
-      }
+      },
+      "description": "cert-manager integration configuration for Spark Operator TLS certificates."
     },
     "openShift": {
       "type": "object",
@@ -183,11 +239,26 @@
           "default": true,
           "description": "Specifies whether the security context should be adjusted for OpenShift"
         }
-      }
+      },
+      "description": "OpenShift compatibility configuration."
     },
     "PAAS_PLATFORM": {
       "type": "string",
       "description": "The PaaS platform where spark is being deployed to."
+    },
+    "extraSecrets": {
+      "type": "object",
+      "description": "Extra Kubernetes Secrets to create from the chart values.",
+      "default": {},
+      "additionalProperties": true
+    },
+    "labels": {
+      "type": "object",
+      "description": "Additional labels applied to extra secrets.",
+      "default": {},
+      "additionalProperties": {
+        "type": "string"
+      }
     }
   }
 }

@@ -1,5 +1,13 @@
 service:
   name: spark-integration-tests-runner
+affinity: {}
+fullnameOverride: ""
+nameOverride: ""
+PAAS_PLATFORM: "KUBERNETES"
+sparkAppsServiceAccount: "sparkapps-sa"
+sparkOperatorControllerDeploymentName: sparkoperator-spark-operator-controller
+sparkOperatorWebhookDeploymentName: sparkoperator-spark-operator-webhook
+tags: ""
 openShift:
   omit: true
 serviceAccount:
